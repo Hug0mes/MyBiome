@@ -27,6 +27,22 @@ namespace MyBiome.Models
 
         public int  Stock { get; set; }
 
+        // --- Cuidados da planta ---
+        // Usados pelo guia de escolha e pela pagina O Meu Jardim.
+
+        [Display(Name = "Luz")]
+        public LightNeed Light { get; set; } = LightNeed.Indirect;
+
+        [Display(Name = "Cuidados")]
+        public CareLevel Care { get; set; } = CareLevel.Easy;
+
+        [Display(Name = "Intervalo de rega (dias)")]
+        [Range(1, 60, ErrorMessage = "Indique um intervalo entre 1 e 60 dias")]
+        public int WateringIntervalDays { get; set; } = 7;
+
+        [Display(Name = "Segura para animais")]
+        public bool PetSafe { get; set; }
+
         public string Image1 { get; set; } = "noimage.png";
 
         public string Image2 { get; set; } = "noimage.png";

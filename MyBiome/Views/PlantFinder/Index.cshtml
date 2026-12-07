@@ -1,0 +1,190 @@
+@model MyBiome.Models.ViewModels.PlantFinderViewModel
+@{
+    ViewData["Title"] = "Encontra a tua planta";
+}
+
+@*
+    O tema do site corre em Bootstrap 4, onde a classe btn-check (Bootstrap 5)
+    nao existe e deixa os circulos dos radios a vista. O estilo abaixo nao
+    depende da versao do Bootstrap.
+*@
+<style>
+    .pf-option input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .pf-option label {
+        display: block;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 1rem;
+        text-align: left;
+        cursor: pointer;
+        background: #fff;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+        .pf-option label:hover {
+            border-color: #4d7e3e;
+        }
+
+    .pf-option input:checked + label {
+        border-color: #4d7e3e;
+        background: #f4f8f1;
+        box-shadow: 0 2px 10px rgba(77, 126, 62, .18);
+    }
+
+    .pf-option input:focus + label {
+        box-shadow: 0 0 0 3px rgba(77, 126, 62, .35);
+    }
+
+    .pf-option label small {
+        display: block;
+        color: #777;
+        margin-top: .25rem;
+    }
+
+    .pf-question {
+        margin-bottom: 2.5rem;
+    }
+</style>
+
+<div class="page-heading bg-light">
+    <div class="container">
+        <div class="row align-items-end text-center">
+            <div class="col-lg-7 mx-auto">
+                <h1>Encontra a tua planta</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>Encontra a tua planta</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="untree_co-section">
+    <div class="container">
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8 text-center">
+                <p class="lead">Quatro perguntas sobre a tua casa e os teus habitos. Nao ha respostas erradas, so plantas mal escolhidas.</p>
+            </div>
+        </div>
+
+        <form asp-controller="PlantFinder" asp-action="Results" method="get">
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+
+                    <div class="pf-question">
+                        <h4 class="mb-3">1. Quanta luz tem o sitio onde a vais por?</h4>
+                        <div class="row">
+                            <div class="col-md-4 mb-3 pf-option">
+                                <input type="radio" name="light" id="luz1" value="Shade" autocomplete="off">
+                                <label for="luz1">
+                                    <strong>Pouca luz</strong>
+                                    <small>Canto da sala, casa de banho, divisao interior</small>
+                                </label>
+                            </div>
+                            <div class="col-md-4 mb-3 pf-option">
+                                <input type="radio" name="light" id="luz2" value="Indirect" autocomplete="off" checked>
+                                <label for="luz2">
+                                    <strong>Luz indirecta</strong>
+                                    <small>Perto de uma janela, mas sem sol a bater</small>
+                                </label>
+                            </div>
+                            <div class="col-md-4 mb-3 pf-option">
+                                <input type="radio" name="light" id="luz3" value="FullSun" autocomplete="off">
+                                <label for="luz3">
+                                    <strong>Sol directo</strong>
+                                    <small>Peitoril virado a sul, varanda, terraco</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pf-question">
+                        <h4 class="mb-3">2. Com que frequencia te lembras de regar?</h4>
+                        <div class="row">
+                            <div class="col-md-4 mb-3 pf-option">
+                                <input type="radio" name="watering" id="rega1" value="4" autocomplete="off">
+                                <label for="rega1">
+                                    <strong>De poucos em poucos dias</strong>
+                                    <small>Gosto de tratar delas</small>
+                                </label>
+                            </div>
+                            <div class="col-md-4 mb-3 pf-option">
+                                <input type="radio" name="watering" id="rega2" value="10" autocomplete="off" checked>
+                                <label for="rega2">
+                                    <strong>Uma vez por semana</strong>
+                                    <small>Quando me lembro</small>
+                                </label>
+                            </div>
+                            <div class="col-md-4 mb-3 pf-option">
+                                <input type="radio" name="watering" id="rega3" value="21" autocomplete="off">
+                                <label for="rega3">
+                                    <strong>Raramente</strong>
+                                    <small>Sejamos honestos: esqueco-me</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pf-question">
+                        <h4 class="mb-3">3. Tens gatos ou caes em casa?</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3 pf-option">
+                                <input type="radio" name="pets" id="pets1" value="true" autocomplete="off">
+                                <label for="pets1">
+                                    <strong>Sim</strong>
+                                    <small>Mostra-me so as que nao sao toxicas</small>
+                                </label>
+                            </div>
+                            <div class="col-md-6 mb-3 pf-option">
+                                <input type="radio" name="pets" id="pets2" value="false" autocomplete="off" checked>
+                                <label for="pets2">
+                                    <strong>Nao</strong>
+                                    <small>Sem restricoes</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pf-question">
+                        <h4 class="mb-3">4. Ja cuidaste de plantas antes?</h4>
+                        <div class="row">
+                            <div class="col-md-4 mb-3 pf-option">
+                                <input type="radio" name="experience" id="exp1" value="Easy" autocomplete="off" checked>
+                                <label for="exp1">
+                                    <strong>E a minha primeira</strong>
+                                    <small>Quero algo que perdoe erros</small>
+                                </label>
+                            </div>
+                            <div class="col-md-4 mb-3 pf-option">
+                                <input type="radio" name="experience" id="exp2" value="Medium" autocomplete="off">
+                                <label for="exp2">
+                                    <strong>Ja tenho algumas</strong>
+                                    <small>Safo-me bem</small>
+                                </label>
+                            </div>
+                            <div class="col-md-4 mb-3 pf-option">
+                                <input type="radio" name="experience" id="exp3" value="Hard" autocomplete="off">
+                                <label for="exp3">
+                                    <strong>Tenho jeito</strong>
+                                    <small>Aceito um desafio</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">Ver as minhas plantas</button>
+                    </div>
+
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

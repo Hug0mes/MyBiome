@@ -1,0 +1,132 @@
+@model MyBiome.Models.ViewModels.MyGardenViewModel
+@{
+    ViewData["Title"] = "O meu jardim";
+}
+
+<div class="page-heading bg-light">
+    <div class="container">
+        <div class="row align-items-end text-center">
+            <div class="col-lg-7 mx-auto">
+                <h1>O meu jardim</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>O meu jardim</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="untree_co-section">
+    <div class="container">
+
+        @if (!Model.Plants.Any())
+        {
+            <div class="row justify-content-center">
+                <div class="col-lg-7 text-center">
+                    <h3>Ainda nao tens plantas aqui</h3>
+                    <p class="lead">Assim que fizeres a primeira encomenda, as tuas plantas aparecem nesta pagina com a ficha de cuidados e o calendario de rega.</p>
+                    <a class="btn btn-primary" asp-controller="PlantFinder" asp-action="Index">Encontra a tua planta</a>
+                    <a class="btn btn-outline-primary" asp-controller="Products" asp-action="ListProducts">Ver a loja</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            @if (Model.NeedingWater.Any())
+            {
+                <div class="row justify-content-center mb-4">
+                    <div class="col-lg-10">
+                        <div class="alert alert-warning mb-0">
+                            <strong>@Model.NeedingWater.Count() @(Model.NeedingWater.Count() == 1 ? "planta precisa" : "plantas precisam") de agua.</strong>
+                            Estao no topo da lista.
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    @foreach (var plant in Model.Plants)
+                    {
+                        <div class="card mb-3 shadow-sm @(plant.NeedsWaterNow ? "border-warning" : "")">
+                            <div class="row no-gutters">
+                                <div class="col-md-3">
+                                    <img class="img-fluid rounded-left h-100" style="object-fit:cover;"
+                                         src="@ImageHelper.GetImageLink(plant.Product.Image1, "products")"
+                                         alt="@plant.Product.Name" asp-append-version="true" />
+                                </div>
+
+                                <div class="col-md-9">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start flex-wrap">
+                                            <div>
+                                                <h4 class="card-title mb-1">
+                                                    @plant.Product.Name
+                                                    @if (plant.Quantity > 1)
+                                                    {
+                                                        <span class="text-muted">&times; @plant.Quantity</span>
+                                                    }
+                                                </h4>
+                                                @if (plant.BoughtOn.HasValue)
+                                                {
+                                                    <p class="text-muted small mb-2">Comprada a @plant.BoughtOn.Value.ToString("dd/MM/yyyy")</p>
+                                                }
+                                            </div>
+
+                                            <span class="badge badge-pill @(plant.NeedsWaterNow ? "badge-warning" : "badge-success")">
+                                                @plant.WateringLabel
+                                            </span>
+                                        </div>
+
+                                        <div class="row mt-2 mb-3">
+                                            <div class="col-sm-4">
+                                                <small class="text-muted d-block">Luz</small>
+                                                @PlantCareText.Describe(plant.Product.Light)
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <small class="text-muted d-block">Rega</small>
+                                                @PlantCareText.DescribeWatering(plant.Product.WateringIntervalDays)
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <small class="text-muted d-block">Cuidados</small>
+                                                @PlantCareText.Describe(plant.Product.Care)
+                                                @if (plant.Product.PetSafe)
+                                                {
+                                                    <span class="badge badge-light text-success border border-success ml-1">Segura para animais</span>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <p class="card-text small">@plant.Product.Description</p>
+
+                                        <div class="d-flex align-items-center flex-wrap">
+                                            <form asp-controller="MyGarden" asp-action="Water" method="post" class="d-inline mr-2">
+                                                <input type="hidden" name="productId" value="@plant.Product.Id" />
+                                                <button type="submit" class="btn @(plant.NeedsWaterNow ? "btn-warning" : "btn-outline-secondary")">
+                                                    Reguei hoje
+                                                </button>
+                                            </form>
+
+                                            <a class="btn btn-outline-success mr-2"
+                                               asp-controller="Products" asp-action="Details" asp-route-id="@plant.Product.Id">
+                                                Ver na loja
+                                            </a>
+
+                                            @if (plant.LastWatered.HasValue)
+                                            {
+                                                <small class="text-muted">Ultima rega: @plant.LastWatered.Value.ToString("dd/MM/yyyy")</small>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">Ainda nao registaste nenhuma rega</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

@@ -95,28 +95,63 @@ namespace MyBiome.Infrastructure
                 SubCategory seed3 = new SubCategory { Name = "Big", Category = GardenItems, };
 
 
-                for (int i = 1; i <= 10; i++)
+                // Catalogo inicial com perfis de cuidados variados, para o guia
+                // de escolha ter respostas diferentes conforme o que o cliente diz.
+                var catalogo = new[]
                 {
-                    // Crie um novo produto
-                    Products newProduct = new Products
-                    {
-                        Name = "Ficus Lyrata Plant " + i.ToString(),
-                        Description = "This is a popular and stylish indoor plant with large, shiny leaves shaped like a violin. The plant has an average height of 1 meter and is native to West Africa. The Ficus Lyrata is an easy-to-care-for plant, and is an excellent choice for anyone looking to add a tropical and exotic plant to their home.",
-                        Price = 100+(i*i),
-                        Status = "Active",
-                        Height = "30",
-                        Whidh = "10",
-                        Stock = 5,
-                        Image1 = "repeat.png",
-                        Image2 = "1_plant.png",
-                        Image3 = "repeat.png",
-                        SubCategory = rose
-                    };
+                    new Products { Name = "Ficus Lyrata", Price = 120, Height = "120", Whidh = "40", Stock = 5,
+                        Light = LightNeed.Indirect, Care = CareLevel.Medium, WateringIntervalDays = 7, PetSafe = false,
+                        Description = "Folhas grandes em forma de violino. Gosta de luz forte mas indirecta e nao perdoa correntes de ar frio." },
 
+                    new Products { Name = "Espada-de-Sao-Jorge", Price = 25, Height = "70", Whidh = "20", Stock = 12,
+                        Light = LightNeed.Shade, Care = CareLevel.Easy, WateringIntervalDays = 21, PetSafe = false,
+                        Description = "Praticamente indestrutivel. Aguenta cantos escuros e semanas sem agua, o que a torna ideal para quem viaja." },
 
-                    context.Products.Add(newProduct);
-                    await context.SaveChangesAsync();
+                    new Products { Name = "Jiboia", Price = 18, Height = "40", Whidh = "30", Stock = 15,
+                        Light = LightNeed.Shade, Care = CareLevel.Easy, WateringIntervalDays = 10, PetSafe = false,
+                        Description = "Trepadeira de crescimento rapido que vive bem em prateleiras altas e com pouca luz." },
+
+                    new Products { Name = "Calathea Orbifolia", Price = 35, Height = "50", Whidh = "45", Stock = 6,
+                        Light = LightNeed.Indirect, Care = CareLevel.Hard, WateringIntervalDays = 4, PetSafe = true,
+                        Description = "Folhagem listrada que fecha a noite. Exige humidade alta e rega frequente, mas e segura para gatos e caes." },
+
+                    new Products { Name = "Cato Saguaro", Price = 12, Height = "25", Whidh = "10", Stock = 20,
+                        Light = LightNeed.FullSun, Care = CareLevel.Easy, WateringIntervalDays = 30, PetSafe = true,
+                        Description = "Quer sol directo e pouco mais. Regar em excesso e a unica forma de o matar." },
+
+                    new Products { Name = "Monstera Deliciosa", Price = 45, Height = "90", Whidh = "60", Stock = 8,
+                        Light = LightNeed.Indirect, Care = CareLevel.Easy, WateringIntervalDays = 10, PetSafe = false,
+                        Description = "As folhas rasgadas que toda a gente conhece. Cresce depressa e perdoa esquecimentos." },
+
+                    new Products { Name = "Palmeira-areca", Price = 55, Height = "150", Whidh = "70", Stock = 4,
+                        Light = LightNeed.Indirect, Care = CareLevel.Medium, WateringIntervalDays = 7, PetSafe = true,
+                        Description = "Enche um canto de sala e purifica o ar. Segura para animais domesticos." },
+
+                    new Products { Name = "Alecrim", Price = 9, Height = "30", Whidh = "20", Stock = 25,
+                        Light = LightNeed.FullSun, Care = CareLevel.Medium, WateringIntervalDays = 5, PetSafe = true,
+                        Description = "Aromatica de varanda. Precisa de sol directo e de um vaso que escoe bem." },
+
+                    new Products { Name = "Feto-de-Boston", Price = 22, Height = "45", Whidh = "50", Stock = 7,
+                        Light = LightNeed.Shade, Care = CareLevel.Hard, WateringIntervalDays = 3, PetSafe = true,
+                        Description = "Adora sombra e humidade. Quer a terra sempre humida, por isso nao e para esquecidos." },
+
+                    new Products { Name = "Echeveria", Price = 8, Height = "12", Whidh = "12", Stock = 30,
+                        Light = LightNeed.FullSun, Care = CareLevel.Easy, WateringIntervalDays = 21, PetSafe = true,
+                        Description = "Suculenta em roseta, perfeita para peitoris soalheiros e para quem se esquece de regar." }
+                };
+
+                foreach (var planta in catalogo)
+                {
+                    planta.Status = "Active";
+                    planta.Image1 = "1_plant.png";
+                    planta.Image2 = "repeat.png";
+                    planta.Image3 = "1_plant.png";
+                    planta.SubCategory = rose;
+
+                    context.Products.Add(planta);
                 }
+
+                await context.SaveChangesAsync();
 
             }
 

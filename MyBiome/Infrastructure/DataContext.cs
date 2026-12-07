@@ -29,6 +29,8 @@ namespace MyBiome.Infrastructure
 
         public DbSet<Favorites> Favorites { get; set; }
 
+        public DbSet<WateringLog> WateringLogs { get; set; }
+
 
     }
 }

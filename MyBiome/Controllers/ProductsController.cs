@@ -170,28 +170,46 @@ namespace MyBiome.Controllers
         {
             if (ModelState.IsValid)
             {
-                // Obtenha o produto original do banco de dados
-                var product = _context.Products.Find(viewModel.Products.Id);
+                // AsNoTracking de proposito: o SaveProduct faz Update com a
+                // instancia que veio do formulario, e o EF recusa seguir duas
+                // instancias da mesma linha ao mesmo tempo.
+                var original = await _context.Products
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.Id == viewModel.Products.Id);
 
-                if (product == null)
+                if (original == null)
                 {
                     return NotFound();
                 }
 
-                // Atualize as propriedades do produto com os dados do view model
-                product.Name = viewModel.Products.Name;
-                product.Description = viewModel.Products.Description;
-                product.Price = viewModel.Products.Price;
-                product.Status = viewModel.Products.Status;
-                product.Height = viewModel.Products.Height;
-                product.Whidh = viewModel.Products.Whidh;
-                product.Stock = viewModel.Products.Stock;
+                // O formulario nao reenvia os nomes das imagens ja guardadas.
+                // Sem isto, o valor por omissao do modelo (noimage.png) entrava
+                // na base de dados e as imagens do produto desapareciam.
+                if (viewModel.ImageFile1 == null && !viewModel.RemoverImagem)
+                {
+                    viewModel.Products.Image1 = original.Image1;
+                }
 
-                // Atualize outras propriedades, se necessário
-                await SaveProduct(viewModel);
-                _context.SaveChanges();
+                if (viewModel.ImageFile2 == null && !viewModel.RemoverImagem)
+                {
+                    viewModel.Products.Image2 = original.Image2;
+                }
 
-                return RedirectToAction("Index");
+                if (viewModel.ImageFile3 == null && !viewModel.RemoverImagem)
+                {
+                    viewModel.Products.Image3 = original.Image3;
+                }
+
+                if (await SaveProduct(viewModel))
+                {
+                    _toastNotification.AddSuccessToastMessage($"Produto {viewModel.Products.Name} gravado");
+                    return RedirectToAction("Index");
+                }
+
+                // O SaveProduct engole as excepcoes e devolve false. Sem esta
+                // verificacao o utilizador era reencaminhado como se tivesse
+                // gravado.
+                ModelState.AddModelError(string.Empty, "Nao foi possivel gravar o produto.");
             }
 
             // Preencha a lista de categorias para o dropdown

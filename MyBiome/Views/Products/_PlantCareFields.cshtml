@@ -1,0 +1,44 @@
+@model MyBiome.Models.ProductsViewModel
+@*
+    Campos de cuidados da planta. Partilhado pelo Create e pelo Edit para os
+    dois formularios nao andarem a divergir.
+*@
+
+<hr />
+<h5>Cuidados da planta</h5>
+<p class="text-muted small">Estes campos alimentam o guia "Encontra a tua planta" e a pagina "O meu jardim".</p>
+
+<div class="form-group">
+    @Html.LabelFor(m => m.Products.Light)
+    @Html.DropDownListFor(m => m.Products.Light, new List<SelectListItem>
+    {
+        new SelectListItem { Text = "Sombra ou pouca luz", Value = ((int)LightNeed.Shade).ToString() },
+        new SelectListItem { Text = "Luz indirecta", Value = ((int)LightNeed.Indirect).ToString() },
+        new SelectListItem { Text = "Sol directo", Value = ((int)LightNeed.FullSun).ToString() }
+    }, new { @class = "form-control" })
+</div>
+
+<div class="form-group">
+    @Html.LabelFor(m => m.Products.Care)
+    @Html.DropDownListFor(m => m.Products.Care, new List<SelectListItem>
+    {
+        new SelectListItem { Text = "Facil de cuidar", Value = ((int)CareLevel.Easy).ToString() },
+        new SelectListItem { Text = "Cuidados medios", Value = ((int)CareLevel.Medium).ToString() },
+        new SelectListItem { Text = "Exigente", Value = ((int)CareLevel.Hard).ToString() }
+    }, new { @class = "form-control" })
+</div>
+
+<div class="form-group">
+    @Html.LabelFor(m => m.Products.WateringIntervalDays)
+    @Html.TextBoxFor(m => m.Products.WateringIntervalDays, new { @class = "form-control", type = "number", min = "1", max = "60" })
+    <small class="text-muted">Quantos dias a planta aguenta entre regas.</small>
+    @Html.ValidationMessageFor(m => m.Products.WateringIntervalDays, "", new { @class = "text-danger" })
+</div>
+
+<div class="form-group form-check mt-2">
+    @Html.CheckBoxFor(m => m.Products.PetSafe, new { @class = "form-check-input" })
+    @Html.LabelFor(m => m.Products.PetSafe, new { @class = "form-check-label" })
+    <br />
+    <small class="text-muted">Plantas nao seguras sao escondidas de quem diz ter gatos ou caes.</small>
+</div>
+<hr />

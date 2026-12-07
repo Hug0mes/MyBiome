@@ -65,6 +65,8 @@
                     @Html.TextBoxFor(m => m.Products.Stock, new { @class = "form-control" })
                 </div>
 
+                @await Html.PartialAsync("_PlantCareFields")
+
                <div class="form-group">
                 <label class="control-label">Details Image </label>
                 <div class="custom-file">
