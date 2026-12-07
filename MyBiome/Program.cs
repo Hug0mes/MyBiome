@@ -6,75 +6,58 @@ using NToastNotify;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddRazorPages().AddNToastNotifyNoty(new NotyOptions
-{
-	ProgressBar = true,
-	Timeout = 5000
-});
-
-// Add services to the container.
+// ---------- Base de dados ----------
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<DataContext>(options =>
     options.UseSqlServer(connectionString));
 
-builder.Services.AddIdentity<AppUser, IdentityRole>(options => options.SignIn.RequireConfirmedAccount = true)
-    .AddEntityFrameworkStores<DataContext>()  
+// ---------- Identity ----------
+builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
+{
+    // Nao ha servico de email configurado: o IEmailSender por omissao do
+    // Identity nao envia nada. Exigir confirmacao deixava os utilizadores
+    // sem forma de activar a conta. Voltar a true assim que houver SMTP.
+    options.SignIn.RequireConfirmedAccount = false;
+
+    // Politica de passwords.
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+
+    // Bloqueio temporario depois de varias tentativas falhadas, para travar
+    // ataques de forca bruta a passwords.
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    options.Lockout.AllowedForNewUsers = true;
+
+    options.User.RequireUniqueEmail = true;
+})
+    .AddEntityFrameworkStores<DataContext>()
     .AddDefaultTokenProviders()
     .AddDefaultUI();
 
-builder.Services.AddDbContext<DataContext>(options =>
-{
-    options.UseSqlServer(builder.Configuration["ConnectionStrings:DbConnection"]);
-});
-
-// Add services to the container.
-builder.Services.AddRazorPages();
-
-builder.Services.AddDistributedMemoryCache();
-
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
-	options.Cookie.HttpOnly = true;
-	options.Cookie.IsEssential = true;
-});
-
-builder.Services.AddControllersWithViews();
-
-builder.Services.AddMvc().AddNToastNotifyToastr(new ToastrOptions()
+// ---------- MVC, Razor Pages e notificacoes ----------
+// AddMvc() cobre controllers com vistas e Razor Pages (usadas pelo Identity).
+builder.Services.AddMvc().AddNToastNotifyToastr(new ToastrOptions
 {
     ProgressBar = false,
     PositionClass = ToastPositions.BottomCenter
-}
-);
-
-//builder.Services.AddIdentity<AppUser, IdentityRole>()
-//	.AddDefaultUI()
-//	.AddEntityFrameworkStores<DataContext>()
-//	.AddDefaultTokenProviders();
-
-
-builder.Services.Configure<IdentityOptions>(options =>
-{
-    options.Password.RequiredLength = 4;
-    options.Password.RequireNonAlphanumeric = false;
-    options.Password.RequireLowercase = false;
-    options.Password.RequireUppercase = false;
-    options.Password.RequireDigit = false;
-
-    options.User.RequireUniqueEmail = true;
 });
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
-builder.Services.AddRazorPages();
-
+// ---------- Sessao (carrinho de compras) ----------
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 var app = builder.Build();
 
-app.UseSession();
-
-// Configure the HTTP request pipeline.
+// ---------- Pipeline ----------
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -85,6 +68,8 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseSession();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -93,10 +78,9 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages();
 
-var scopeFactory = app.Services.GetRequiredService<IServiceScopeFactory>();
-using (var scope = scopeFactory.CreateScope())
+// ---------- Dados iniciais ----------
+using (var scope = app.Services.GetRequiredService<IServiceScopeFactory>().CreateScope())
 {
-    //    var context = app.Services.CreateScope().ServiceProvider.GetRequiredService<DataContext>();
     var context = scope.ServiceProvider.GetRequiredService<DataContext>();
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();

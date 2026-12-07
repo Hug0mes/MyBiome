@@ -45,13 +45,13 @@ namespace MyBiome.Infrastructure
             string adminEmail = configuration["SeedAdmin:Email"] ?? "admin@mybiome.local";
             string adminPassword = configuration["SeedAdmin:Password"] ?? "Admin123!";
 
-            var existing = await userManager.FindByNameAsync("admin");
+            var existing = await userManager.FindByEmailAsync(adminEmail);
 
             if (existing == null)
             {
                 var user = new AppUser
                 {
-                    UserName = "admin",
+                    UserName = adminEmail,
                     Email = adminEmail,
                     EmailConfirmed = true,
                     SecurityStamp = Guid.NewGuid().ToString("D")
@@ -69,6 +69,12 @@ namespace MyBiome.Infrastructure
                 }
 
                 existing = user;
+            }
+            else if (existing.UserName != adminEmail)
+            {
+                // Corrige contas de admin criadas antes com o UserName "admin",
+                // que o formulario de login nunca aceitava por nao ser um email.
+                await userManager.SetUserNameAsync(existing, adminEmail);
             }
 
             if (!await userManager.IsInRoleAsync(existing, AdminRole))

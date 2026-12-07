@@ -60,8 +60,9 @@ namespace MyBiome.Areas.Identity.Pages.Account
             }
 
             Email = email;
-            // Once you add a real email sender, you should remove this code that lets you confirm the account
-            DisplayConfirmAccountLink = true;
+            // Esta pagina mostrava o link de confirmacao a quem soubesse o email de
+            // outra pessoa. Como o registo ja nao exige confirmacao, fica desligado.
+            DisplayConfirmAccountLink = false;
             if (DisplayConfirmAccountLink)
             {
                 var userId = await _userManager.GetUserIdAsync(user);
