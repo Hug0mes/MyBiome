@@ -1,139 +1,103 @@
-﻿﻿ 
 @model ProductsViewModel
+@{
+    string termoActual = ViewBag.SearchString as string ?? "";
+    int? categoriaActual = ViewBag.CategoryId as int?;
+    int ordemActual = ViewBag.SortOption as int? ?? 1;
+}
 
-    <div class="page-heading bg-light">
+<style>
+    .pl-categories a { display: block; padding: .35rem 0; }
+    .pl-categories a.active { font-weight: 700; color: #4d7e3e; }
+    .pl-grid.loading { opacity: .45; transition: opacity .15s ease; }
+    .pl-count { color: #777; font-size: .9rem; }
+</style>
 
-        <div class="container">
-            <div class="row align-items-end text-center">
-                <div class="col-lg-7 mx-auto">
-                    <h1>See All</h1>
-                    <p class="mb-4"><a asp-controller="Home" asp-action="index" >Home</a> / <strong>See All</strong></p>
-                </div>
-
+<div class="page-heading bg-light">
+    <div class="container">
+        <div class="row align-items-end text-center">
+            <div class="col-lg-7 mx-auto">
+                <h1>See All</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>See All</strong></p>
             </div>
         </div>
     </div>
+</div>
 
-    <div class="untree_co-section pt-3">
-        <div class="container">
+<div class="untree_co-section pt-3">
+    <div class="container">
 
-        <div class="row align-items-center mb-5">
-            <div class="col-lg-3">
-                <h2 class="mb-3 mb-lg-0">Products</h2>
-            </div>
+        @* O formulario continua a funcionar sem JavaScript: submete e recarrega
+           com os mesmos parametros que o JavaScript envia por fetch. *@
+        <form id="pl-form" method="get" asp-controller="Products" asp-action="ListProducts">
+            <input type="hidden" name="categoryId" id="pl-category" value="@(categoriaActual?.ToString() ?? "")" />
 
-            <div class="col-lg-5 bg-light" >
-                <form method="get">
-                <div class="input-group mb-3" style="top:10px">
-                    <input type="text" id="searchString" name="searchString" class="form-control custom-input" placeholder="Search" value="@Context.Request.Query["searchString"]">
-                    <div class="input-group-append">
-                            <button class="btn btn-outline-secondary" id="searchButton" type="submit">Search</button>
+            <div class="row align-items-center mb-4">
+                <div class="col-lg-3">
+                    <h2 class="mb-3 mb-lg-0">Products</h2>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="input-group mb-3">
+                        <input type="text" id="pl-search" name="searchString" class="form-control custom-input"
+                               placeholder="Procurar planta, categoria ou preco" value="@termoActual"
+                               autocomplete="off" />
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-secondary" id="pl-submit" type="submit">Procurar</button>
+                        </div>
                     </div>
                 </div>
-            </form>
+
+                <div class="col-lg-4">
+                    <div class="d-flex sort align-items-center justify-content-lg-end">
+                        <strong class="mr-3">Sort by:</strong>
+                        <select name="sortOption" id="pl-sort" class="form-control" style="width:auto;">
+                            <option value="1" selected="@(ordemActual == 1)">Mais recentes</option>
+                            <option value="2" selected="@(ordemActual == 2)">Preco: crescente</option>
+                            <option value="3" selected="@(ordemActual == 3)">Preco: decrescente</option>
+                            <option value="4" selected="@(ordemActual == 4)">Nome: A-Z</option>
+                            <option value="5" selected="@(ordemActual == 5)">Nome: Z-A</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <div class="row">
+
+            <div class="col-md-3">
+                <ul class="list-unstyled categories pl-categories" id="pl-category-list">
+                    <li>
+                        <a href="@Url.Action("ListProducts", "Products", new { searchString = termoActual, sortOption = ordemActual })"
+                           data-category="" class="@(categoriaActual == null ? "active" : "")">Todas as categorias</a>
+                    </li>
+
+                    @if (Model.Categories != null && Model.Categories.Any())
+                    {
+                        @foreach (var category in Model.Categories)
+                        {
+                            @* Apontava para o CategoryController, que e do
+                               backoffice e so deixa entrar o Admin: dai o erro
+                               de acesso. Passa a apontar para a propria loja. *@
+                            <li>
+                                <a href="@Url.Action("ListProducts", "Products", new { categoryId = category.Id, searchString = termoActual, sortOption = ordemActual })"
+                                   data-category="@category.Id"
+                                   class="@(categoriaActual == category.Id ? "active" : "")">@category.Name</a>
+                            </li>
+                        }
+                    }
+                </ul>
+
+                <p class="pl-count mt-3" id="pl-count">@(Model.ProductsList?.Count ?? 0) produtos</p>
             </div>
 
-
-            <div class="col-lg-4">
-
-                <div class="d-flex sort align-items-center justify-content-lg-end">
-                    <strong class="mr-3">Sort by:</strong>
-                    <form asp-action="ListProductsFilter" method="post">
-                        <select name="sortoption" required onchange="this.form.submit()">
-                            <option value="1">Select</option>
-                            <option value="2">Price: Ascending</option>
-                            <option value="3">Price: Descending</option>
-                            <option value="4">Name: Ascending</option>
-                            <option value="5">Name: Descending</option>
-                        </select>
-                    </form>
+            <div class="col-md-9">
+                <div id="pl-grid" class="pl-grid">
+                    <partial name="_ProductGrid" model="Model.ProductsList ?? new List<Products>()" />
                 </div>
             </div>
         </div>
-
-            <div class="row">
-
-                <div class="col-md-3">
-                    <ul class="list-unstyled categories">
-
-                          @if (Model.Categories != null && Model.Categories.Any())
-                        {
-                            @foreach (var category in Model.Categories)
-                            {
-
-                            <li><a asp-controller="Category" asp-action="details" asp-route-id="@category.Id"> @category.Name <span> @*numbrrs*@ </span></a></li>
-                              
-                            }
-                        }
-                        else
-                        {
-                            <p>No products found.</p>
-                        }
-
-                     
-                    
-                    </ul>
-                </div>
-              
-                <div class="col-md-9">
-                    <div class="row">
-                        @if (Model.ProductsList != null && Model.ProductsList.Any())
-                        {
-                              string searchString = Context.Request.Query["searchString"];
-                        var filteredProducts = Model.ProductsList.Where(p =>
-                       string.IsNullOrEmpty(searchString) ||
-                       p.Name.Contains(searchString) ||
-                       p.Price.ToString().Contains(searchString) ||
-                       p.SubCategory?.Category?.Name.Contains(searchString) == true).ToList();
-
-                        @if (filteredProducts.Any())
-                        {
-
-                            @foreach (var products in filteredProducts)
-                            {
-
-                                <div class="col-6 col-sm-6 col-md-6 mb-4 col-lg-4">
-                                    <div class="product-item">
-                                    <div class="label new top-right" style="background-color:transparent;">
-
-                                        <div class="content" style=" transform: rotate(90deg); ">
-
-                                            <a asp-controller="Cart" asp-action="Add" asp-route-id="@products.Id"> <img style="width: 19px; height: 19px; opacity:0.8;  box-shadow: 2px 2px 1px 1px rgba(255, 255, 255, 0.5);;" src="~/images/icons/cart.png"></img></a>
-                                            <a asp-controller="Favorites" asp-action="AddToFavorite" asp-route-id="@products.Id"><img style="width: 19px; height: 19px;" src="~/images/icons/empty_heart.png"></img></a>
-                                  
-                                        </div>  
-                                    </div>
-                                        <a asp-action="Details" asp-route-id="@products.Id" class="product-img">
-                                        
-                                            <div style="width: 240px; height: 240px; display: flex; align-items: center; justify-content: center;">
-                                                <img src="@ImageHelper.GetImageLink(products.Image1, "products")" asp-append-version="true" alt="Image" class="img-fluid" style="max-width: 100%; max-height: 100%;">
-                                            </div>
-                                        </a>
-                                        <h3 class="title"><a href="#">@products.Name</a></h3>
-                                        <div class="price">
-
-                                            <span>@products.Price €</span>
-                                      
-                                        </div>
-                                    </div>
-                                </div>
-                            }
-                        }
-                        else
-                        {
-                            <p> No products matching your search </p>
-                        }
-                    }
-                    else
-                    {
-                        <p>No Products found.</p>
-                    }
-                    </div>
-
-
-                </div>
-            </div>
-        </div> <!-- /.untree_co-section -->
+    </div>
+</div> <!-- /.untree_co-section -->
 
         <div class="untree_co-section">
             <div class="container">
@@ -229,3 +193,89 @@
                 </div>
             </div>
         </div> <!-- /.untree_co-section -->
+
+@section Scripts {
+<script>
+(function () {
+    var form = document.getElementById('pl-form');
+    var search = document.getElementById('pl-search');
+    var sort = document.getElementById('pl-sort');
+    var category = document.getElementById('pl-category');
+    var list = document.getElementById('pl-category-list');
+    var grid = document.getElementById('pl-grid');
+    var count = document.getElementById('pl-count');
+    var submit = document.getElementById('pl-submit');
+
+    // Ha JavaScript: o botao deixa de ser preciso. Sem JavaScript ele fica,
+    // e o formulario funciona como funcionava.
+    if (submit) { submit.style.display = 'none'; }
+    form.addEventListener('submit', function (e) { e.preventDefault(); update(); });
+
+    var timer = null;
+    var pedido = 0;
+
+    function params() {
+        var p = new URLSearchParams();
+        if (search.value.trim()) { p.set('searchString', search.value.trim()); }
+        if (category.value) { p.set('categoryId', category.value); }
+        if (sort.value && sort.value !== '1') { p.set('sortOption', sort.value); }
+        return p;
+    }
+
+    function update(push) {
+        var p = params();
+        var meu = ++pedido;
+
+        grid.classList.add('loading');
+
+        fetch('@Url.Action("SearchProducts", "Products")?' + p.toString(), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+                // Respostas fora de ordem: escrever uma resposta antiga por
+                // cima de uma mais recente mostrava resultados errados.
+                if (meu !== pedido) { return; }
+
+                grid.innerHTML = html;
+                grid.classList.remove('loading');
+
+                var wrapper = grid.querySelector('[data-count]');
+                var n = wrapper ? parseInt(wrapper.getAttribute('data-count'), 10) : 0;
+                count.textContent = n + (n === 1 ? ' produto' : ' produtos');
+
+                if (push !== false) {
+                    var url = p.toString() ? ('?' + p.toString()) : location.pathname;
+                    history.replaceState(null, '', url);
+                }
+            })
+            .catch(function () {
+                if (meu !== pedido) { return; }
+                grid.classList.remove('loading');
+            });
+    }
+
+    // Escrever actualiza sozinho, sem Enter. O atraso evita um pedido por tecla.
+    search.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(update, 300);
+    });
+
+    sort.addEventListener('change', function () { update(); });
+
+    list.addEventListener('click', function (e) {
+        var link = e.target.closest('a[data-category]');
+        if (!link) { return; }
+
+        e.preventDefault();
+        category.value = link.getAttribute('data-category');
+
+        Array.prototype.forEach.call(list.querySelectorAll('a[data-category]'), function (a) {
+            a.classList.toggle('active', a === link);
+        });
+
+        update();
+    });
+})();
+</script>
+}

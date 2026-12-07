@@ -43,21 +43,81 @@ namespace MyBiome.Controllers
 
         // GET: Products1
         [AllowAnonymous]
-        public IActionResult ListProducts()
+        public async Task<IActionResult> ListProducts(string? searchString, int? categoryId, int sortOption = 1)
         {
-            List<Products> products = _context.Products.Include(p => p.SubCategory).Where(p => p.Status == "Active").ToList();
-            List<Category> categories = _context.Categories.ToList();
-
-        
-
+            // A filtragem e feita aqui, em SQL. Antes a vista recebia todos os
+            // produtos e escondia-os em Razor, o que obrigava a recarregar a
+            // pagina inteira a cada pesquisa.
             ProductsViewModel viewModel = new ProductsViewModel()
             {
-                ProductsList = products,
-                Categories = categories
-                //,
-                //favorites = favorites
+                ProductsList = await FiltrarProdutos(searchString, categoryId, sortOption),
+                Categories = await _context.Categories.ToListAsync()
             };
+
+            ViewBag.SearchString = searchString;
+            ViewBag.CategoryId = categoryId;
+            ViewBag.SortOption = sortOption;
+
             return View(viewModel);
+        }
+
+        /// <summary>
+        /// A mesma pesquisa, mas devolve so a grelha de produtos, para a pagina
+        /// a trocar sem recarregar.
+        ///
+        /// Devolve HTML e nao JSON de proposito: a grelha e o _ProductGrid, o
+        /// mesmo partial que o servidor usa no primeiro carregamento. Com JSON
+        /// o desenho do cartao ficava escrito duas vezes, em Razor e em
+        /// JavaScript, e as duas copias acabavam por divergir.
+        /// </summary>
+        [AllowAnonymous]
+        public async Task<IActionResult> SearchProducts(string? searchString, int? categoryId, int sortOption = 1)
+        {
+            var produtos = await FiltrarProdutos(searchString, categoryId, sortOption);
+
+            return PartialView("_ProductGrid", produtos);
+        }
+
+        private async Task<List<Products>> FiltrarProdutos(string? searchString, int? categoryId, int sortOption)
+        {
+            IQueryable<Products> query = _context.Products
+                .Include(p => p.SubCategory)
+                .ThenInclude(s => s!.Category)
+                .Where(p => p.Status == "Active");
+
+            if (categoryId.HasValue)
+            {
+                query = query.Where(p => p.SubCategory != null && p.SubCategory.CategoryId == categoryId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                string termo = searchString.Trim();
+
+                // Se o termo for um numero, procura tambem pelo preco exacto.
+                int? preco = int.TryParse(termo, out int valor) ? valor : null;
+
+                // Like em vez de Contains: corre em SQL e usa a collation da
+                // base, que ignora maiusculas e minusculas. O Contains anterior
+                // era sensivel a caixa, por isso "monstera" nao encontrava nada.
+                query = query.Where(p =>
+                    EF.Functions.Like(p.Name, $"%{termo}%")
+                    || (p.SubCategory != null && EF.Functions.Like(p.SubCategory.Name, $"%{termo}%"))
+                    || (p.SubCategory != null && p.SubCategory.Category != null
+                        && EF.Functions.Like(p.SubCategory.Category.Name, $"%{termo}%"))
+                    || (preco != null && p.Price == preco));
+            }
+
+            query = sortOption switch
+            {
+                2 => query.OrderBy(p => p.Price),
+                3 => query.OrderByDescending(p => p.Price),
+                4 => query.OrderBy(p => p.Name),
+                5 => query.OrderByDescending(p => p.Name),
+                _ => query.OrderByDescending(p => p.Id)
+            };
+
+            return await query.ToListAsync();
         }
 
         [AllowAnonymous]
@@ -410,51 +470,6 @@ namespace MyBiome.Controllers
 
 
 
-        [AllowAnonymous]
-        public ActionResult ListProductsFilter(int sortoption)
-        {
-            // Obtenha a lista de produtos do seu modelo
-            List<Products> productsList = _context.Products.Where(p => p.Status == "Active").ToList();
-            // Aplique a lógica de filtragem com base no valor de SortOption
-            if (sortoption == 1)
-            {
-                // Ordenar por Newst Items
-                productsList = productsList.ToList();
-            }
-            else if (sortoption == 2)
-            {
-                // Ordenar por preço crescente
-                productsList = productsList.OrderBy(p => p.Price).ToList();
-            }
-            else if (sortoption == 3)
-            {
-                // Ordenar por preço decrescente
-                productsList = productsList.OrderByDescending(p => p.Price).ToList();
-            }
-            else if (sortoption == 4)
-            {
-                // Ordenar por classificação alta para baixa
-                productsList = productsList.OrderBy(p => p.Name).ToList();
-            }
-            else
-            {
-                // Ordenar por itens mais recentes (opção padrão)
-                productsList = productsList.OrderByDescending(p => p.Name).ToList();
-            }
-
-            // Outras lógicas relevantes...
-            List<Category> categories = _context.Categories.ToList();
-
-
-            ProductsViewModel viewModel = new ProductsViewModel()
-            {
-                ProductsList = productsList,
-                Categories = categories
-                //,
-                //favorites = favorites
-            };
-            return View("ListProducts",viewModel);
-        }
 
 
     }

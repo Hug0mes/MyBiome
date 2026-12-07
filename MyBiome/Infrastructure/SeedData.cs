@@ -17,6 +17,7 @@ namespace MyBiome.Infrastructure
             await SeedRoles(context, roleManager);
             await SeedUsers(context, userManager, configuration);
 
+            await SeedCategories(context);
             await SeedModel(context);
 
         }
@@ -82,60 +83,115 @@ namespace MyBiome.Infrastructure
                 await userManager.AddToRoleAsync(existing, AdminRole);
             }
         }
+        /// <summary>
+        /// Categorias e subcategorias da loja. Corre a parte dos produtos, para
+        /// uma base que ja tenha produtos mas nenhuma categoria tambem ficar
+        /// arrumada. Sem categorias, o filtro lateral da loja nao tem por onde
+        /// filtrar e o jogo da planta do dia fica sem palavras.
+        /// </summary>
+        private static async Task SeedCategories(DataContext context)
+        {
+            if (context.Categories.Any())
+            {
+                return;
+            }
+
+            // So existem tres imagens de categoria no wwwroot, por isso sao
+            // reaproveitadas em vez de apontar para ficheiros que nao existem.
+            var estrutura = new (string Categoria, string Imagem, string[] Subcategorias)[]
+            {
+                ("Indoor Plants", "PlantsCategory.jpg",
+                    new[] { "Tropical", "Foliage Plants", "Air Purifying", "Hanging Plants" }),
+
+                ("Outdoor Plants", "PlantsCategory.jpg",
+                    new[] { "Garden Plants", "Climbing Plants", "Hedges & Shrubs" }),
+
+                ("Succulents & Cacti", "PlantsCategory.jpg",
+                    new[] { "Succulents", "Cacti" }),
+
+                ("Herbs & Aromatics", "Seeds.jpg",
+                    new[] { "Culinary Herbs", "Medicinal Herbs" }),
+
+                ("Flowering Plants", "PlantsCategory.jpg",
+                    new[] { "Orchids", "Roses", "Seasonal Flowers" }),
+
+                ("Trees & Bonsai", "GardenTolls.jpg",
+                    new[] { "Bonsai", "Fruit Trees" })
+            };
+
+            foreach (var (nome, imagem, subcategorias) in estrutura)
+            {
+                var categoria = new Category { Name = nome, Image = imagem };
+                context.Categories.Add(categoria);
+
+                foreach (string sub in subcategorias)
+                {
+                    context.SubCategories.Add(new SubCategory { Name = sub, Category = categoria });
+                }
+            }
+
+            await context.SaveChangesAsync();
+        }
+
         private static async Task SeedModel(DataContext context)
         {
             if (!context.Products.Any())
             {
-                Category Plants = new Category { Name = "Plants", Image = "PlantsCategory.jpg" };
-                Category Seeds = new Category { Name = "Seeds", Image = "Seeds.jpg" };
-                Category GardenItems = new Category { Name = "Garden Items", Image = "GardenTolls.jpg" };
+                // Cada planta entra na subcategoria onde faz sentido, em vez de
+                // irem todas parar a "Rose" como acontecia antes.
+                SubCategory Procurar(string nome) =>
+                    context.SubCategories.First(s => s.Name == nome);
 
-                SubCategory rose = new SubCategory { Name = "Rose", Category = Plants, };
-                SubCategory seed2 = new SubCategory { Name = "Small", Category = Seeds, };
-                SubCategory seed3 = new SubCategory { Name = "Big", Category = GardenItems, };
+                var folhagem = Procurar("Foliage Plants");
+                var purificadoras = Procurar("Air Purifying");
+                var suspensas = Procurar("Hanging Plants");
+                var tropicais = Procurar("Tropical");
+                var cactos = Procurar("Cacti");
+                var suculentas = Procurar("Succulents");
+                var culinarias = Procurar("Culinary Herbs");
 
 
                 // Catalogo inicial com perfis de cuidados variados, para o guia
                 // de escolha ter respostas diferentes conforme o que o cliente diz.
                 var catalogo = new[]
                 {
-                    new Products { Name = "Ficus Lyrata", Price = 120, Height = "120", Whidh = "40", Stock = 5,
+                    new Products { Name = "Ficus Lyrata", Price = 120, Height = "120", Whidh = "40", Stock = 5, SubCategory = folhagem,
                         Light = LightNeed.Indirect, Care = CareLevel.Medium, WateringIntervalDays = 7, PetSafe = false,
                         Description = "Folhas grandes em forma de violino. Gosta de luz forte mas indirecta e nao perdoa correntes de ar frio." },
 
-                    new Products { Name = "Espada-de-Sao-Jorge", Price = 25, Height = "70", Whidh = "20", Stock = 12,
+                    new Products { Name = "Espada-de-Sao-Jorge", Price = 25, Height = "70", Whidh = "20", Stock = 12, SubCategory = purificadoras,
                         Light = LightNeed.Shade, Care = CareLevel.Easy, WateringIntervalDays = 21, PetSafe = false,
                         Description = "Praticamente indestrutivel. Aguenta cantos escuros e semanas sem agua, o que a torna ideal para quem viaja." },
 
-                    new Products { Name = "Jiboia", Price = 18, Height = "40", Whidh = "30", Stock = 15,
+                    new Products { Name = "Jiboia", Price = 18, Height = "40", Whidh = "30", Stock = 15, SubCategory = suspensas,
                         Light = LightNeed.Shade, Care = CareLevel.Easy, WateringIntervalDays = 10, PetSafe = false,
                         Description = "Trepadeira de crescimento rapido que vive bem em prateleiras altas e com pouca luz." },
 
-                    new Products { Name = "Calathea Orbifolia", Price = 35, Height = "50", Whidh = "45", Stock = 6,
+                    new Products { Name = "Calathea Orbifolia", Price = 35, Height = "50", Whidh = "45", Stock = 6, SubCategory = folhagem,
                         Light = LightNeed.Indirect, Care = CareLevel.Hard, WateringIntervalDays = 4, PetSafe = true,
                         Description = "Folhagem listrada que fecha a noite. Exige humidade alta e rega frequente, mas e segura para gatos e caes." },
 
-                    new Products { Name = "Cato Saguaro", Price = 12, Height = "25", Whidh = "10", Stock = 20,
+                    new Products { Name = "Cato Saguaro", Price = 12, Height = "25", Whidh = "10", Stock = 20, SubCategory = cactos,
                         Light = LightNeed.FullSun, Care = CareLevel.Easy, WateringIntervalDays = 30, PetSafe = true,
                         Description = "Quer sol directo e pouco mais. Regar em excesso e a unica forma de o matar." },
 
-                    new Products { Name = "Monstera Deliciosa", Price = 45, Height = "90", Whidh = "60", Stock = 8,
+                    new Products { Name = "Monstera Deliciosa", Price = 45, Height = "90", Whidh = "60", Stock = 8, SubCategory = tropicais,
                         Light = LightNeed.Indirect, Care = CareLevel.Easy, WateringIntervalDays = 10, PetSafe = false,
                         Description = "As folhas rasgadas que toda a gente conhece. Cresce depressa e perdoa esquecimentos." },
 
-                    new Products { Name = "Palmeira-areca", Price = 55, Height = "150", Whidh = "70", Stock = 4,
+                    new Products { Name = "Palmeira-areca", Price = 55, Height = "150", Whidh = "70", Stock = 4, SubCategory = purificadoras,
                         Light = LightNeed.Indirect, Care = CareLevel.Medium, WateringIntervalDays = 7, PetSafe = true,
                         Description = "Enche um canto de sala e purifica o ar. Segura para animais domesticos." },
 
-                    new Products { Name = "Alecrim", Price = 9, Height = "30", Whidh = "20", Stock = 25,
+                    new Products { Name = "Alecrim", Price = 9, Height = "30", Whidh = "20", Stock = 25, SubCategory = culinarias,
                         Light = LightNeed.FullSun, Care = CareLevel.Medium, WateringIntervalDays = 5, PetSafe = true,
                         Description = "Aromatica de varanda. Precisa de sol directo e de um vaso que escoe bem." },
 
-                    new Products { Name = "Feto-de-Boston", Price = 22, Height = "45", Whidh = "50", Stock = 7,
+                    new Products { Name = "Feto-de-Boston", Price = 22, Height = "45", Whidh = "50", Stock = 7, SubCategory = folhagem,
                         Light = LightNeed.Shade, Care = CareLevel.Hard, WateringIntervalDays = 3, PetSafe = true,
                         Description = "Adora sombra e humidade. Quer a terra sempre humida, por isso nao e para esquecidos." },
 
-                    new Products { Name = "Echeveria", Price = 8, Height = "12", Whidh = "12", Stock = 30,
+                    new Products { Name = "Echeveria", Price = 8, Height = "12", Whidh = "12", Stock = 30, SubCategory = suculentas,
                         Light = LightNeed.FullSun, Care = CareLevel.Easy, WateringIntervalDays = 21, PetSafe = true,
                         Description = "Suculenta em roseta, perfeita para peitoris soalheiros e para quem se esquece de regar." }
                 };
@@ -146,7 +202,6 @@ namespace MyBiome.Infrastructure
                     planta.Image1 = "1_plant.png";
                     planta.Image2 = "repeat.png";
                     planta.Image3 = "1_plant.png";
-                    planta.SubCategory = rose;
 
                     context.Products.Add(planta);
                 }
