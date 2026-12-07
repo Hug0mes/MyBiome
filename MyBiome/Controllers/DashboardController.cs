@@ -11,6 +11,7 @@ using System.Security.Claims;
 
 namespace MyBiome.Controllers
 {
+    [Authorize]
     public class DashboardController : Controller
     {
         private readonly UserManager<AppUser> _userManager;
@@ -106,7 +107,11 @@ namespace MyBiome.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var favorite = await _context.Favorites.FindAsync(id);
+            // So pode remover um favorito que lhe pertenca.
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var favorite = await _context.Favorites
+                .FirstOrDefaultAsync(f => f.Id == id && f.CostumerId == userId);
             if (favorite == null)
             {
                 return NotFound();

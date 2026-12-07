@@ -8,8 +8,11 @@ using NToastNotify;
 using MyBiome.Helpers;
 using Microsoft.AspNetCore.Identity;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace MyBiome.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class ProductsController : Controller
     {
         private readonly UserManager<AppUser> _userManager;
@@ -39,6 +42,7 @@ namespace MyBiome.Controllers
         }
 
         // GET: Products1
+        [AllowAnonymous]
         public IActionResult ListProducts()
         {
             List<Products> products = _context.Products.Include(p => p.SubCategory).Where(p => p.Status == "Active").ToList();
@@ -56,6 +60,7 @@ namespace MyBiome.Controllers
             return View(viewModel);
         }
 
+        [AllowAnonymous]
         public IActionResult Category()
         {
 
@@ -69,6 +74,7 @@ namespace MyBiome.Controllers
         }
 
         // GET: Products/Details/5
+        [AllowAnonymous]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -159,6 +165,7 @@ namespace MyBiome.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditAsync(ProductsViewModel viewModel)
         {
             if (ModelState.IsValid)
@@ -207,13 +214,16 @@ namespace MyBiome.Controllers
             return _context.Products.Any(e => e.Id == id);
         }
 
+        [AllowAnonymous]
         public IActionResult Moredetails()
         {
 
             return View();
         }
         
-        public IActionResult delete(int id)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Delete(int id)
         {
             var product =  _context.Products.Find(id);
             if (product != null)
@@ -225,6 +235,8 @@ namespace MyBiome.Controllers
             return RedirectToAction("Index"); // Redireciona para a página principal ou ação desejada após a inativação do produto
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Active(int id)
         {
             var product = _context.Products.Find(id);
@@ -380,6 +392,7 @@ namespace MyBiome.Controllers
 
 
 
+        [AllowAnonymous]
         public ActionResult ListProductsFilter(int sortoption)
         {
             // Obtenha a lista de produtos do seu modelo

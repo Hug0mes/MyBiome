@@ -11,7 +11,7 @@ using MyBiome.Models.ViewModels;
 
 namespace MyBiome.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class UserRolesController : Controller
     {
         private readonly UserManager<AppUser> _userManager;

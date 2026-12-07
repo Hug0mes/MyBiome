@@ -70,9 +70,13 @@
 
                             @if(product.Status =="Inactive"){
 
-                                  <a class="btn btn-primary" asp-controller="Products" asp-action="Active" asp-route-id="@product.Id">Active</a>
+                                  <form asp-controller="Products" asp-action="Active" asp-route-id="@product.Id" method="post" class="d-inline">
+                                      <button type="submit" class="btn btn-primary">Active</button>
+                                  </form>
                             }else{
-                                  <a class="btn btn-danger" asp-controller="Products" asp-action="Delete" asp-route-id="@product.Id">Delete</a>
+                                  <form asp-controller="Products" asp-action="Delete" asp-route-id="@product.Id" method="post" class="d-inline">
+                                      <button type="submit" class="btn btn-danger">Delete</button>
+                                  </form>
                             }
                           
                         </td>

@@ -9,13 +9,13 @@ namespace MyBiome.Infrastructure
 {
     public class SeedData
     {
-        public static async Task SeedDatabase(DataContext context, UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager)
+        public static async Task SeedDatabase(DataContext context, UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IConfiguration configuration)
         {
             // Gera a bd
             context.Database.Migrate();
 
             await SeedRoles(context, roleManager);
-            await SeedUsers(context, userManager);
+            await SeedUsers(context, userManager, configuration);
 
             await SeedModel(context);
 
@@ -35,20 +35,45 @@ namespace MyBiome.Infrastructure
             }
         }
 
-        private static async Task SeedUsers(DataContext context, UserManager<AppUser> userManager)
-        {
-            var user = new AppUser
-            {
-                UserName = "admin",
-                Email = "2005hugogomes@gmail.com",
-                EmailConfirmed = true,
-                SecurityStamp = Guid.NewGuid().ToString("D")
-            };
+        private const string AdminRole = "Admin";
 
-            if (!context.Users.Any(u => u.UserName == user.UserName))
+        private static async Task SeedUsers(DataContext context, UserManager<AppUser> userManager, IConfiguration configuration)
+        {
+            // Email e password do admin vem da configuracao (user-secrets em dev,
+            // variaveis de ambiente em producao). Os valores por omissao servem
+            // apenas para arrancar em desenvolvimento.
+            string adminEmail = configuration["SeedAdmin:Email"] ?? "admin@mybiome.local";
+            string adminPassword = configuration["SeedAdmin:Password"] ?? "Admin123!";
+
+            var existing = await userManager.FindByNameAsync("admin");
+
+            if (existing == null)
             {
-                await userManager.CreateAsync(user, "123");
-                //await userManager.AddToRoleAsync(user, "Admin5");
+                var user = new AppUser
+                {
+                    UserName = "admin",
+                    Email = adminEmail,
+                    EmailConfirmed = true,
+                    SecurityStamp = Guid.NewGuid().ToString("D")
+                };
+
+                var result = await userManager.CreateAsync(user, adminPassword);
+
+                // Sem esta verificacao a criacao falhava em silencio e a loja
+                // ficava sem nenhum administrador.
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        "Nao foi possivel criar o utilizador admin: " +
+                        string.Join("; ", result.Errors.Select(e => e.Description)));
+                }
+
+                existing = user;
+            }
+
+            if (!await userManager.IsInRoleAsync(existing, AdminRole))
+            {
+                await userManager.AddToRoleAsync(existing, AdminRole);
             }
         }
         private static async Task SeedModel(DataContext context)

@@ -3,8 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
 using MyBiome.Models;
    
+using Microsoft.AspNetCore.Authorization;
+
 namespace MyBiome.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class SuppliersController : Controller
     {
         private readonly DataContext _context;

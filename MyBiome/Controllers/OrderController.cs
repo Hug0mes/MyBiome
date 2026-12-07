@@ -48,10 +48,14 @@ namespace MyBiome.Controllers
                 return NotFound();
             }
 
-            var order = await _context.Orders
-                .FirstOrDefaultAsync(m => m.Id == id);
+            // Um cliente so pode ver as suas proprias encomendas; o Admin pode ver todas.
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var isAdmin = User.IsInRole("Admin");
 
-          
+            var order = await _context.Orders
+                .FirstOrDefaultAsync(m => m.Id == id && (isAdmin || m.UserId == userId));
+
+
             if (order == null)
             {
                 return NotFound();
@@ -87,6 +91,7 @@ namespace MyBiome.Controllers
         }
 
 
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> edit(int? id)
         {
 
@@ -95,6 +100,7 @@ namespace MyBiome.Controllers
 
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost, ActionName("Edit")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> update(int? id, string status)

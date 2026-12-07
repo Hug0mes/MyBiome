@@ -100,7 +100,8 @@ using (var scope = scopeFactory.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<DataContext>();
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-    await SeedData.SeedDatabase(context, userManager, roleManager);
+    var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+    await SeedData.SeedDatabase(context, userManager, roleManager, configuration);
 }
 
 app.Run();

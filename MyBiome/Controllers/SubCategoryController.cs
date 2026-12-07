@@ -9,8 +9,11 @@ using MyBiome.Infrastructure.Components;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MyBiome.Helpers;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace MyBiome.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class SubCategoryController : Controller
     {
         private readonly DataContext _context;

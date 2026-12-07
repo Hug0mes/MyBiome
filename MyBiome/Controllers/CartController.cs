@@ -152,6 +152,7 @@ namespace MyBiome.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize]
         public async Task<IActionResult> CreateOrder(Orders orders)
         {
             if (ModelState.IsValid)
