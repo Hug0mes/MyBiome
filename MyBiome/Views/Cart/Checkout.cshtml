@@ -126,12 +126,23 @@
                                         {
                                             <tr>
                                                 <td>@item.ProductName <strong class="mx-2">x</strong> @item.Quantity</td>
-                                                <td>@item.Total &euro;</td>
+                                                <td>@item.Total.ToString("0.00") &euro;</td>
+                                            </tr>
+                                        }
+                                        @if (Model.TemDesconto)
+                                        {
+                                            <tr>
+                                                <td>Subtotal</td>
+                                                <td>@Model.Subtotal.ToString("0.00") &euro;</td>
+                                            </tr>
+                                            <tr class="text-success">
+                                                <td>Discount @Model.DiscountCode (@Model.DiscountPercent%)</td>
+                                                <td>&minus; @Model.DiscountAmount.ToString("0.00") &euro;</td>
                                             </tr>
                                         }
                                         <tr>
                                             <td class="text-black font-weight-bold"><strong>Total</strong></td>
-                                            <td class="text-black font-weight-bold"><strong>@Model.GrandTotal &euro;</strong></td>
+                                            <td class="text-black font-weight-bold"><strong>@Model.GrandTotal.ToString("0.00") &euro;</strong></td>
                                         </tr>
                                     </tbody>
                                 </table>

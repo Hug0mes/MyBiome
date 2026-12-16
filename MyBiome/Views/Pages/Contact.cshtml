@@ -1,0 +1,100 @@
+@model MyBiome.Models.ContactMessage
+@using MyBiome.Infrastructure
+
+@{
+    ViewData["Title"] = "Contact us";
+}
+
+<div class="page-heading bg-light">
+    <div class="container">
+        <div class="row align-items-end text-center">
+            <div class="col-lg-7 mx-auto">
+                <h1>Contact us</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="Index">Home</a> / <strong>Contact us</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="untree_co-section">
+    <div class="container">
+        <div class="row">
+
+            <div class="col-lg-7 mb-5 mb-lg-0">
+                <h2 class="h4 mb-4">Write to us</h2>
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <form asp-action="Contact" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group">
+                        <label asp-for="Name">Your name</label>
+                        <input asp-for="Name" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Email">Your email</label>
+                        <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Subject">What is it about?</label>
+                        <select asp-for="Subject" class="form-control">
+                            <option value="">Choose one</option>
+                            <option>An order</option>
+                            <option>A plant that arrived in a bad way</option>
+                            <option>Help with a plant I own</option>
+                            <option>Student discount</option>
+                            <option>Press</option>
+                            <option>Something else</option>
+                        </select>
+                        <span asp-validation-for="Subject" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Body">Your message</label>
+                        <textarea asp-for="Body" class="form-control" rows="7"
+                                  placeholder="If it is about an order, the order number helps."></textarea>
+                        <span asp-validation-for="Body" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-black btn-lg px-5">Send</button>
+                </form>
+            </div>
+
+            <div class="col-lg-4 ml-auto">
+                <div class="caixa-contacto">
+                    <h3 class="h6 text-uppercase mb-3">The greenhouse</h3>
+                    <p class="text-muted mb-4">@PoliticaDaLoja.Morada</p>
+
+                    <h3 class="h6 text-uppercase mb-3">Email</h3>
+                    <p class="mb-4">
+                        <a href="mailto:@PoliticaDaLoja.Email">@PoliticaDaLoja.Email</a>
+                    </p>
+
+                    <h3 class="h6 text-uppercase mb-3">Phone</h3>
+                    <p class="mb-4">@PoliticaDaLoja.Telefone<br />
+                        <span class="text-muted small">@PoliticaDaLoja.Horario</span>
+                    </p>
+
+                    <hr />
+
+                    <p class="text-muted small mb-0">
+                        Plant arrived in a bad way? Send a photograph with your message.
+                        You have @PoliticaDaLoja.DiasParaReclamarPlantaEstragada days from
+                        delivery, and we replace it.
+                        <a asp-action="Shipping">How returns work</a>.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

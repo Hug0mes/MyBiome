@@ -1,4 +1,4 @@
-/* ------------------------------------------------------------------------
+﻿/* ------------------------------------------------------------------------
    MyBiome — o que foi acrescentado ao tema.
    Movimento curto e discreto: nada maior do que uns pixeis, nada mais
    demorado do que meio segundo, excepto a folha que cai.
@@ -399,4 +399,204 @@ a.post-capa:hover img { transform: scale(1.03); }
     .post-galeria,
     .post-galeria.aberta { grid-template-columns: repeat(2, 1fr); }
     .post-aberto .post-titulo { font-size: 1.6rem; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Paginas do rodape                                                    */
+/* ------------------------------------------------------------------ */
+
+.pagina-figura {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #f1ead9;
+}
+
+.pagina-figura figcaption {
+    padding: .6rem .2rem 0;
+    font-size: .74rem;
+    color: #9a9a9a;
+}
+
+/* As imagens destas paginas sao gravuras de 1872, e cortar uma gravura
+   e estraga-la. Daqui o contain em vez do cover das fotografias dos
+   produtos: a caixa tem sempre a mesma forma, e o que sobra fica da cor
+   do papel da gravura, como se fosse a margem dela. */
+.pagina-figura img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: contain;
+}
+
+.pagina-seccao {
+    padding-top: 2.5rem;
+    margin-top: 2.5rem;
+    border-top: 1px solid #ededed;
+}
+
+.pagina-seccao:first-child {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: 0;
+}
+
+/* O :target poe a seccao a vista quando se chega por uma ancora do
+   rodape, e pisca-a de leve para nao parecer que o link nao fez nada. */
+.pagina-seccao:target {
+    animation: realcar 1.6s ease-out;
+    scroll-margin-top: 90px;
+}
+
+@keyframes realcar {
+    0%   { background: rgba(159, 191, 143, .22); }
+    100% { background: transparent; }
+}
+
+.numero-grande {
+    font-size: 2.6rem;
+    line-height: 1.1;
+    font-weight: 300;
+    color: #3b5d50;
+}
+
+.destaque-suave {
+    padding: 1rem 1.25rem;
+    border-left: 3px solid #3b5d50;
+    background: #f7f9f7;
+}
+
+.tabela-simples th {
+    border-top: 0;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #8a8a8a;
+    font-weight: 500;
+}
+
+.caixa-contacto {
+    padding: 1.75rem;
+    background: #f7f9f7;
+    border-radius: 4px;
+}
+
+/* --- acordeao das perguntas --------------------------------------- */
+
+.acordeao-item {
+    border-bottom: 1px solid #ededed;
+}
+
+.acordeao-item summary {
+    cursor: pointer;
+    padding: 1.1rem 2rem 1.1rem 0;
+    position: relative;
+    font-size: 1.05rem;
+    color: #2f2f2f;
+    list-style: none;
+}
+
+.acordeao-item summary::-webkit-details-marker { display: none; }
+
+.acordeao-item summary::after {
+    content: "+";
+    position: absolute;
+    right: .25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.4rem;
+    line-height: 1;
+    color: #9a9a9a;
+    transition: transform .2s ease;
+}
+
+.acordeao-item[open] summary::after {
+    content: "\2212";
+}
+
+.acordeao-item summary:hover { color: #3b5d50; }
+
+.acordeao-corpo {
+    padding: 0 2rem 1.25rem 0;
+    color: #6f6f6f;
+}
+
+/* --- codigo de desconto ------------------------------------------- */
+
+.caixa-codigo {
+    padding: 2.5rem;
+    background: #f7f9f7;
+    border: 1px dashed #c3d3c0;
+    border-radius: 6px;
+}
+
+.codigo {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 2rem;
+    letter-spacing: .14em;
+    color: #3b5d50;
+    padding: .6rem 0 1rem;
+    user-select: all;
+}
+
+.desconto-forma label {
+    font-size: .74rem;
+    letter-spacing: .05em;
+    margin-bottom: .4rem;
+}
+
+.desconto-activo {
+    padding: .7rem .9rem;
+    background: #f1f6f0;
+    border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pagina-seccao:target { animation: none; }
+    .acordeao-item summary::after { transition: none; }
+}
+
+/* --- painel do admin ---------------------------------------------- */
+
+.cartao-painel {
+    display: block;
+    padding: 1.4rem 1.2rem;
+    background: #f7f9f7;
+    border-radius: 4px;
+    text-align: center;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.cartao-painel:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .07);
+    text-decoration: none;
+}
+
+.cartao-painel .numero-grande { display: block; }
+
+.cartao-painel-nome {
+    display: block;
+    font-size: .8rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #2f2f2f;
+    margin-bottom: .2rem;
+}
+
+.mensagem {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid #ededed;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+.mensagem-tratada {
+    opacity: .55;
+    background: #fafafa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cartao-painel { transition: none; }
+    .cartao-painel:hover { transform: none; }
 }

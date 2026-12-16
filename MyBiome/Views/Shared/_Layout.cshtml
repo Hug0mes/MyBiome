@@ -159,9 +159,15 @@
 					</div>
 					<div class="widget">
 						<h3>Join our mailing list and receive exclusives</h3>
-						<form action="#" class="subscribe">
+						@* Tinha action="#" e nunca gravou nada, apesar de a tabela
+						   dos inscritos existir na base ha meses. *@
+						<form asp-controller="Pages" asp-action="Subscribe" method="post" class="subscribe">
+							@Html.AntiForgeryToken()
+							<input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
 							<div class="d-flex">
-								<input type="email" class="form-control" placeholder="Email address">
+								<label for="subscribe-email" class="sr-only">Email address</label>
+								<input type="email" name="email" id="subscribe-email" class="form-control"
+									   placeholder="Email address" required autocomplete="email" />
 								<input type="submit" class="btn btn-black" value="Subscribe">
 							</div>
 						</form>
@@ -173,23 +179,25 @@
 					<div class="widget">
 						<h3>Help</h3>
 						<ul class="list-unstyled">
-							<li><a href="#">Contact us</a></li>
-							<li><a href="#">Account</a></li>
-							<li><a href="#">Shipping</a></li>
-							<li><a href="#">Returns</a></li>
-							<li><a href="#">FAQ</a></li>
+							<li><a asp-controller="Pages" asp-action="Contact">Contact us</a></li>
+							<li><a asp-controller="Dashboard" asp-action="Index">Account</a></li>
+							<li><a asp-controller="Pages" asp-action="Shipping" asp-fragment="shipping">Shipping</a></li>
+							<li><a asp-controller="Pages" asp-action="Shipping" asp-fragment="returns">Returns</a></li>
+							<li><a asp-controller="Pages" asp-action="Faq">FAQ</a></li>
 						</ul>
 					</div>
 				</div>
 				<div class="col-lg-2">
 					<div class="widget">
+						@* Press, Careers e Team sao seccoes do About, nao paginas
+						   proprias: tres paginas quase vazias davam pior impressao. *@
 						<h3>About</h3>
 						<ul class="list-unstyled">
-							<li><a href="#">About us</a></li>
-							<li><a href="#">Press</a></li>
-							<li><a href="#">Careers</a></li>
-							<li><a href="#">Team</a></li>
-							<li><a href="#">FAQ</a></li>
+							<li><a asp-controller="Pages" asp-action="About">About us</a></li>
+							<li><a asp-controller="Pages" asp-action="About" asp-fragment="press">Press</a></li>
+							<li><a asp-controller="Pages" asp-action="About" asp-fragment="careers">Careers</a></li>
+							<li><a asp-controller="Pages" asp-action="About" asp-fragment="team">Team</a></li>
+							<li><a asp-controller="Blog" asp-action="Index">News</a></li>
 						</ul>
 					</div>
 				</div>
@@ -197,9 +205,10 @@
 					<div class="widget">
 						<h3>Shop</h3>
 						<ul class="list-unstyled">
-							<li><a href="#">Store</a></li>
-							<li><a href="#">Gift Cards</a></li>
-							<li><a href="#">Student Discount</a></li>
+							<li><a asp-controller="Products" asp-action="ListProducts">Store</a></li>
+							<li><a asp-controller="PlantFinder" asp-action="Index">Find your plant</a></li>
+							<li><a asp-controller="Pages" asp-action="GiftCards">Gift Cards</a></li>
+							<li><a asp-controller="Pages" asp-action="StudentDiscount">Student Discount</a></li>
 						</ul>
 					</div>
 				</div>

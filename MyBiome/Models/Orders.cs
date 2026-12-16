@@ -11,7 +11,19 @@ namespace MyBiome.Models
         
         public string? UserId { get; set; }
 
+        /// <summary>O que foi cobrado, ja com o desconto tirado.</summary>
         public decimal GrandTotal { get; set; }
+
+        /// <summary>
+        /// O codigo usado e quanto valeu, copiados para a encomenda. Ficam
+        /// aqui e nao so na tabela dos codigos porque uma campanha pode ser
+        /// alterada ou apagada, e a encomenda tem de continuar a explicar o
+        /// preco que cobrou.
+        /// </summary>
+        [StringLength(32)]
+        public string? DiscountCode { get; set; }
+
+        public decimal DiscountAmount { get; set; }
 
         [Required(ErrorMessage = "Please give the country")]
         public string Country { get; set; }

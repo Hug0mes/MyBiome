@@ -145,7 +145,52 @@
                                     <h3 class="text-black h4 text-uppercase">Total</h3>
                                 </div>
                             </div>
-                            <div class="row mb-5">
+                            @* A caixa do codigo so aparece aqui, no carrinho:
+                               no checkout o cliente ja esta a preencher a morada
+                               e nao se lhe pede mais nada. *@
+                            <div class="row mb-4" data-discount-box>
+                                <div class="col-md-12">
+                                    <form asp-action="ApplyDiscount" method="post" data-ajax="cart" class="desconto-forma"
+                                          hidden="@Model.TemDesconto">
+                                        <label for="discount-code" class="text-black small text-uppercase">Discount code</label>
+                                        <div class="d-flex">
+                                            <input type="text" name="code" id="discount-code" class="form-control"
+                                                   placeholder="STUDENT15" maxlength="32" autocomplete="off" />
+                                            <button type="submit" class="btn btn-black ml-2">Apply</button>
+                                        </div>
+                                        <small class="text-muted d-block mt-1">
+                                            Studying? <a asp-controller="Pages" asp-action="StudentDiscount">Get your code</a>.
+                                        </small>
+                                    </form>
+
+                                    <form asp-action="RemoveDiscount" method="post" data-ajax="cart" class="desconto-activo"
+                                          hidden="@(!Model.TemDesconto)">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <span class="text-black">
+                                                Code <strong data-discount-code>@Model.DiscountCode</strong>
+                                                &middot; <span data-discount-percent>@Model.DiscountPercent</span>% off
+                                            </span>
+                                            <button type="submit" class="btn btn-link p-0 text-muted small">Remove</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-md-6"><span class="text-black">Subtotal</span></div>
+                                <div class="col-md-6 text-right">
+                                    <span class="text-black" data-cart-subtotal>@Model.Subtotal.ToString("0.00") &euro;</span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-2" data-discount-line hidden="@(!Model.TemDesconto)">
+                                <div class="col-md-6"><span class="text-success">Discount</span></div>
+                                <div class="col-md-6 text-right">
+                                    <span class="text-success" data-discount-amount>&minus; @Model.DiscountAmount.ToString("0.00") &euro;</span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-5 pt-2 border-top">
                                 <div class="col-md-6"><span class="text-black">Total</span></div>
                                 <div class="col-md-6 text-right">
                                     <strong class="text-black" data-cart-total>@Model.GrandTotal.ToString("0.00") &euro;</strong>

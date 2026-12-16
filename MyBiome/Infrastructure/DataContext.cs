@@ -35,6 +35,14 @@ namespace MyBiome.Infrastructure
 
         public DbSet<BlogImage> BlogImages { get; set; }
 
+        // A tabela Subscribers ja existia na base, de uma migracao cujo
+        // codigo se perdeu. O modelo e novo.
+        public DbSet<Subscriber> Subscribers { get; set; }
+
+        public DbSet<ContactMessage> ContactMessages { get; set; }
+
+        public DbSet<DiscountCode> DiscountCodes { get; set; }
+
 
     }
 }

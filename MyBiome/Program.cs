@@ -56,6 +56,7 @@ builder.Services.AddHttpClient("wikimedia", cliente =>
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<PlantPhotoFinder>();
 builder.Services.AddScoped<PhotoLibrary>();
+builder.Services.AddScoped<Descontos>();
 
 // Quem pode escrever no blog: toda a gente que tenha um papel na casa e nao
 // seja so cliente. Escrito como politica e nao como lista de papeis para que
@@ -85,6 +86,18 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
 }
+
+// O site e em ingles mas as paginas sairam na cultura da maquina: no
+// servidor portugues o carrinho escrevia 44,00 e o JSON da mesma pagina
+// respondia 44.00, trocando a virgula pelo ponto a meio da compra.
+// Uma cultura fixa para toda a gente: mesmos numeros, mesmas datas.
+var cultura = new System.Globalization.CultureInfo("en-GB");
+app.UseRequestLocalization(new Microsoft.AspNetCore.Builder.RequestLocalizationOptions
+{
+    DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(cultura),
+    SupportedCultures = new List<System.Globalization.CultureInfo> { cultura },
+    SupportedUICultures = new List<System.Globalization.CultureInfo> { cultura }
+});
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

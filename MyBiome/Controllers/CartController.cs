@@ -14,13 +14,21 @@ namespace MyBiome.Controllers
     {
         private const string ChaveCarrinho = "Cart";
 
+        /// <summary>
+        /// O codigo de desconto vive em sessao, ao lado do carrinho, e nao na
+        /// encomenda: so passa a encomenda quando ela e gravada.
+        /// </summary>
+        private const string ChaveDesconto = "Discount";
+
         private readonly DataContext _context;
         private readonly IToastNotification _toastNotification;
+        private readonly Descontos _descontos;
 
-        public CartController(DataContext context, IToastNotification toastNotification)
+        public CartController(DataContext context, IToastNotification toastNotification, Descontos descontos)
         {
             _context = context;
             _toastNotification = toastNotification;
+            _descontos = descontos;
         }
 
         // ------------------------------------------------------------------
@@ -40,6 +48,63 @@ namespace MyBiome.Controllers
             {
                 HttpContext.Session.SetJson(ChaveCarrinho, carrinho);
             }
+        }
+
+        private string? LerCodigo() => HttpContext.Session.GetString(ChaveDesconto);
+
+        private void GravarCodigo(string? codigo)
+        {
+            if (string.IsNullOrEmpty(codigo))
+            {
+                HttpContext.Session.Remove(ChaveDesconto);
+            }
+            else
+            {
+                HttpContext.Session.SetString(ChaveDesconto, codigo);
+            }
+        }
+
+        /// <summary>
+        /// As contas do carrinho, com o desconto ja aplicado.
+        ///
+        /// O codigo e verificado de novo de cada vez, e nao so no momento em
+        /// que foi escrito: entre escreve-lo e pagar pode passar uma hora, e
+        /// a campanha pode entretanto ter acabado. Se deixou de valer, sai da
+        /// sessao em silencio — avisar aqui encheria de mensagens todas as
+        /// paginas que o cliente abrisse a seguir.
+        /// </summary>
+        private async Task<CartViewModel> Contas(List<CartItem> carrinho)
+        {
+            decimal subtotal = carrinho.Sum(x => x.Total);
+
+            var contas = new CartViewModel
+            {
+                CartItems = carrinho,
+                Subtotal = subtotal,
+                GrandTotal = subtotal
+            };
+
+            string? codigo = LerCodigo();
+
+            if (string.IsNullOrEmpty(codigo))
+            {
+                return contas;
+            }
+
+            ResultadoDoDesconto resultado = await _descontos.Procurar(codigo);
+
+            if (!resultado.Vale)
+            {
+                GravarCodigo(null);
+                return contas;
+            }
+
+            contas.DiscountCode = resultado.Codigo!.Code;
+            contas.DiscountPercent = resultado.Codigo.Percent;
+            contas.DiscountAmount = Descontos.Valor(subtotal, resultado.Codigo);
+            contas.GrandTotal = subtotal - contas.DiscountAmount;
+
+            return contas;
         }
 
         /// <summary>
@@ -145,7 +210,7 @@ namespace MyBiome.Controllers
         /// A linha que mexeu, para a pagina saber qual actualizar. Null
         /// quando a resposta e sobre o carrinho todo.
         /// </param>
-        private IActionResult Responder(
+        private async Task<IActionResult> Responder(
             List<CartItem> carrinho,
             string? returnUrl,
             string tipo,
@@ -171,12 +236,18 @@ namespace MyBiome.Controllers
                 ? null
                 : carrinho.FirstOrDefault(c => c.ProductId == produtoId);
 
+            CartViewModel contas = await Contas(carrinho);
+
             return Json(new
             {
                 tipo,
                 mensagem,
                 contagem = carrinho.Sum(c => c.Quantity),
-                total = Moeda(carrinho.Sum(c => c.Total)),
+                subtotal = Moeda(contas.Subtotal),
+                total = Moeda(contas.GrandTotal),
+                desconto = contas.TemDesconto ? Moeda(contas.DiscountAmount) : null,
+                codigo = contas.TemDesconto ? contas.DiscountCode : null,
+                percentagem = contas.DiscountPercent,
                 vazio = carrinho.Count == 0,
                 produtoId,
                 removida = produtoId != null && linha == null,
@@ -190,11 +261,7 @@ namespace MyBiome.Controllers
         {
             List<CartItem> carrinho = await SincronizarCarrinho(LerCarrinho());
 
-            return View(new CartViewModel
-            {
-                CartItems = carrinho,
-                GrandTotal = carrinho.Sum(x => x.Total)
-            });
+            return View(await Contas(carrinho));
         }
 
         [HttpPost]
@@ -209,12 +276,12 @@ namespace MyBiome.Controllers
             // Sem esta verificacao, um id inexistente dava erro 500.
             if (produto == null)
             {
-                return Responder(carrinho, returnUrl, "erro", "That product is no longer for sale.");
+                return await Responder(carrinho, returnUrl, "erro", "That product is no longer for sale.");
             }
 
             if (produto.Stock <= 0)
             {
-                return Responder(carrinho, returnUrl, "aviso", $"{produto.Name} is out of stock.");
+                return await Responder(carrinho, returnUrl, "aviso", $"{produto.Name} is out of stock.");
             }
 
             CartItem? linha = carrinho.FirstOrDefault(c => c.ProductId == id);
@@ -243,12 +310,12 @@ namespace MyBiome.Controllers
 
             GravarCarrinho(carrinho);
 
-            return Responder(carrinho, returnUrl, tipo, mensagem, id);
+            return await Responder(carrinho, returnUrl, tipo, mensagem, id);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Decrease(int id)
+        public async Task<IActionResult> Decrease(int id)
         {
             List<CartItem> carrinho = LerCarrinho();
             CartItem? linha = carrinho.FirstOrDefault(c => c.ProductId == id);
@@ -256,7 +323,7 @@ namespace MyBiome.Controllers
             // Antes, um carrinho vazio ou um id que nao esta la dava erro 500.
             if (linha == null)
             {
-                return Responder(carrinho, null, "aviso", null, id);
+                return await Responder(carrinho, null, "aviso", null, id);
             }
 
             string? mensagem = null;
@@ -273,7 +340,7 @@ namespace MyBiome.Controllers
 
             GravarCarrinho(carrinho);
 
-            return Responder(carrinho, null, "ok", mensagem, id);
+            return await Responder(carrinho, null, "ok", mensagem, id);
         }
 
         /// <summary>
@@ -290,14 +357,14 @@ namespace MyBiome.Controllers
 
             if (linha == null)
             {
-                return Responder(carrinho, null, "aviso", null, id);
+                return await Responder(carrinho, null, "aviso", null, id);
             }
 
             if (quantity < 1)
             {
                 carrinho.Remove(linha);
                 GravarCarrinho(carrinho);
-                return Responder(carrinho, null, "ok", $"{linha.ProductName} removed from the cart.", id);
+                return await Responder(carrinho, null, "ok", $"{linha.ProductName} removed from the cart.", id);
             }
 
             Products? produto = await _context.Products
@@ -307,7 +374,7 @@ namespace MyBiome.Controllers
             {
                 carrinho.Remove(linha);
                 GravarCarrinho(carrinho);
-                return Responder(carrinho, null, "erro", "That product is no longer for sale.", id);
+                return await Responder(carrinho, null, "erro", "That product is no longer for sale.", id);
             }
 
             linha.Actualizar(produto);
@@ -317,38 +384,87 @@ namespace MyBiome.Controllers
 
             if (quantity > produto.Stock)
             {
-                return Responder(carrinho, null, "aviso",
+                return await Responder(carrinho, null, "aviso",
                     $"We only have {produto.Stock} of {produto.Name}.", id);
             }
 
-            return Responder(carrinho, null, "ok", null, id);
+            return await Responder(carrinho, null, "ok", null, id);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Remove(int id)
+        public async Task<IActionResult> Remove(int id)
         {
             List<CartItem> carrinho = LerCarrinho();
             CartItem? linha = carrinho.FirstOrDefault(c => c.ProductId == id);
 
             if (linha == null)
             {
-                return Responder(carrinho, null, "aviso", null, id);
+                return await Responder(carrinho, null, "aviso", null, id);
             }
 
             carrinho.Remove(linha);
             GravarCarrinho(carrinho);
 
-            return Responder(carrinho, null, "ok", $"{linha.ProductName} removed from the cart.", id);
+            return await Responder(carrinho, null, "ok", $"{linha.ProductName} removed from the cart.", id);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Clear()
+        public async Task<IActionResult> Clear()
         {
             HttpContext.Session.Remove(ChaveCarrinho);
 
-            return Responder(new List<CartItem>(), null, "ok", "Cart emptied.");
+            return await Responder(new List<CartItem>(), null, "ok", "Cart emptied.");
+        }
+
+        // ------------------------------------------------------------------
+        // Codigo de desconto
+        // ------------------------------------------------------------------
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApplyDiscount(string? code)
+        {
+            List<CartItem> carrinho = await SincronizarCarrinho(LerCarrinho());
+
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                return await Responder(carrinho, null, "aviso", "Write a code first.");
+            }
+
+            // Um codigo num carrinho vazio nao desconta nada e so daria uma
+            // mensagem de sucesso enganadora.
+            if (carrinho.Count == 0)
+            {
+                return await Responder(carrinho, null, "aviso", "Your cart is empty.");
+            }
+
+            ResultadoDoDesconto resultado = await _descontos.Procurar(code);
+
+            if (!resultado.Vale)
+            {
+                GravarCodigo(null);
+                return await Responder(carrinho, null, "erro", resultado.Erro);
+            }
+
+            GravarCodigo(resultado.Codigo!.Code);
+
+            decimal valor = Descontos.Valor(carrinho.Sum(x => x.Total), resultado.Codigo);
+
+            return await Responder(carrinho, null, "ok",
+                $"Code {resultado.Codigo.Code} applied: {resultado.Codigo.Percent}% off, {Moeda(valor)} less.");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveDiscount()
+        {
+            GravarCodigo(null);
+
+            List<CartItem> carrinho = await SincronizarCarrinho(LerCarrinho());
+
+            return await Responder(carrinho, null, "ok", "Discount code removed.");
         }
 
         // ------------------------------------------------------------------
@@ -368,11 +484,17 @@ namespace MyBiome.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            CartViewModel contas = await Contas(carrinho);
+
             return View(new CheckoutViewModel
             {
                 CartItems = carrinho,
                 Orders = new Orders(),
-                GrandTotal = carrinho.Sum(x => x.Total)
+                Subtotal = contas.Subtotal,
+                DiscountCode = contas.DiscountCode,
+                DiscountPercent = contas.DiscountPercent,
+                DiscountAmount = contas.DiscountAmount,
+                GrandTotal = contas.GrandTotal
             });
         }
 
@@ -394,18 +516,31 @@ namespace MyBiome.Controllers
             // notas da encomenda, que eram obrigatorias por engano.
             if (!ModelState.IsValid)
             {
+                CartViewModel contasInvalido = await Contas(carrinho);
+
                 return View(nameof(Checkout), new CheckoutViewModel
                 {
                     CartItems = carrinho,
                     Orders = orders,
-                    GrandTotal = carrinho.Sum(x => x.Total)
+                    Subtotal = contasInvalido.Subtotal,
+                    DiscountCode = contasInvalido.DiscountCode,
+                    DiscountPercent = contasInvalido.DiscountPercent,
+                    DiscountAmount = contasInvalido.DiscountAmount,
+                    GrandTotal = contasInvalido.GrandTotal
                 });
             }
+
+            // As contas sao refeitas aqui a partir da base de dados. O que
+            // veio no formulario e so morada e contactos: o total e o
+            // desconto nunca vem do lado do cliente.
+            CartViewModel contasFinais = await Contas(carrinho);
 
             orders.UserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             orders.OrderStatus = "pending";
             orders.OrderDate = DateTime.Now;
-            orders.GrandTotal = carrinho.Sum(x => x.Total);
+            orders.GrandTotal = contasFinais.GrandTotal;
+            orders.DiscountCode = contasFinais.TemDesconto ? contasFinais.DiscountCode : null;
+            orders.DiscountAmount = contasFinais.DiscountAmount;
 
             using var transaccao = await _context.Database.BeginTransactionAsync();
 
@@ -431,12 +566,18 @@ namespace MyBiome.Controllers
                 }
             }
 
+            if (orders.DiscountCode != null)
+            {
+                await _descontos.RegistarUso(orders.DiscountCode);
+            }
+
             await _context.SaveChangesAsync();
             await transaccao.CommitAsync();
 
             // O carrinho ficava cheio depois de encomendar, e a encomenda
             // seguinte repetia tudo.
             HttpContext.Session.Remove(ChaveCarrinho);
+            HttpContext.Session.Remove(ChaveDesconto);
 
             return RedirectToAction(nameof(Thankyou), new { id = orders.Id });
         }

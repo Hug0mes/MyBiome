@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Carrinho e favoritos sem recarregar a pagina.
  *
  * Os formularios continuam a ser formularios: quem nao tiver JavaScript
@@ -65,17 +65,48 @@
         }
     }
 
+    // O subtotal e o total sao numeros diferentes desde que ha codigos de
+    // desconto: antes isto escrevia o mesmo valor nos dois sitios.
+    function actualizarDesconto(dados) {
+        var subtotal = document.querySelector('[data-cart-subtotal]');
+        if (subtotal && dados.subtotal) { subtotal.textContent = dados.subtotal; }
+
+        var linha = document.querySelector('[data-discount-line]');
+        var forma = document.querySelector('.desconto-forma');
+        var activo = document.querySelector('.desconto-activo');
+        var tem = !!dados.codigo;
+
+        if (linha) { linha.hidden = !tem; }
+        if (forma) { forma.hidden = tem; }
+        if (activo) { activo.hidden = !tem; }
+
+        if (!tem) { return; }
+
+        var valor = document.querySelector('[data-discount-amount]');
+        if (valor) { valor.textContent = '\u2212 ' + dados.desconto; }
+
+        var codigo = document.querySelector('[data-discount-code]');
+        if (codigo) { codigo.textContent = dados.codigo; }
+
+        var percentagem = document.querySelector('[data-discount-percent]');
+        if (percentagem) { percentagem.textContent = dados.percentagem; }
+    }
+
     function actualizarPaginaDoCarrinho(dados) {
         var totalGeral = document.querySelector('[data-cart-total]');
         if (totalGeral) { totalGeral.textContent = dados.total; }
 
-        var subtotal = document.querySelector('[data-cart-subtotal]');
-        if (subtotal) { subtotal.textContent = dados.total; }
+        actualizarDesconto(dados);
 
+        // Uma resposta sem produto podia ser o Clear ou podia ser um codigo
+        // de desconto, que mexe no total e deixa as linhas como estao. Sem o
+        // dados.vazio, aplicar um desconto apagava o carrinho do ecra.
         if (dados.produtoId == null) {
-            document.querySelectorAll('[data-cart-line]').forEach(function (linha) {
-                linha.remove();
-            });
+            if (dados.vazio) {
+                document.querySelectorAll('[data-cart-line]').forEach(function (linha) {
+                    linha.remove();
+                });
+            }
         } else {
             var linha = document.querySelector('[data-cart-line="' + dados.produtoId + '"]');
 
