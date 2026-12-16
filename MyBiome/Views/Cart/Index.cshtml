@@ -57,7 +57,7 @@
                                     <tr class="cart-line">
                                         <td class="product-thumbnail">
                                             <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
-                                                <img src="@ImageHelper.GetImageLink(item.Image, "products")" asp-append-version="true"
+                                                <img src="@ImageHelper.GetImageLink(item.Image, "products", item.ProductName)" asp-append-version="true"
                                                      alt="@item.ProductName" class="img-fluid">
                                             </a>
                                         </td>

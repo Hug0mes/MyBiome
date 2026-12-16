@@ -48,7 +48,7 @@
             <div class="card mb-4">
                 <a asp-controller="Products" asp-action="details" asp-route-id="@product.Id">
                     <div style="width: 100%; height: 240px;">
-                        <img src="@ImageHelper.GetImageLink(product.Image1, "products")" class="card-img-top img-fluid" style="object-fit: contain; height: 100%;" alt="@product.Name" asp-append-version="true" />
+                        <img src="@ImageHelper.GetImageLink(product.Image1, "products", product.Name)" class="card-img-top img-fluid" style="object-fit: contain; height: 100%;" alt="@product.Name" asp-append-version="true" />
                     </div>
                 </a>
                 <div class="card-body">

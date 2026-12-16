@@ -1,4 +1,4 @@
-@model MyBiome.Models.ViewModels.PlantFinderViewModel
+﻿@model MyBiome.Models.ViewModels.PlantFinderViewModel
 @{
     ViewData["Title"] = "As tuas plantas";
 }
@@ -63,7 +63,7 @@
                     <div class="col-12 col-md-6 col-lg-4 mb-4">
                         <div class="card h-100 shadow-sm">
                             <img class="card-img-top" style="height:220px; object-fit:cover;"
-                                 src="@ImageHelper.GetImageLink(match.Product.Image1, "products")"
+                                 src="@ImageHelper.GetImageLink(match.Product.Image1, "products", match.Product.Name)"
                                  alt="@match.Product.Name" asp-append-version="true" />
 
                             <div class="card-body d-flex flex-column">

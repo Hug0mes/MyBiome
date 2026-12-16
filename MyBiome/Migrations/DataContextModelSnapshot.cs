@@ -467,12 +467,21 @@ namespace MyBiome.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Image1Credit")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Image2")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Image2Credit")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Image3")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Image3Credit")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Light")

@@ -1,0 +1,103 @@
+﻿@model ProductPhotosViewModel
+
+@{
+    ViewData["Title"] = "Sugerir fotografias";
+    Layout = "~/Views/Dashboard/_Layout.cshtml";
+
+    var actuais = new[]
+    {
+        (Slot: 1, Nome: "Principal", Ficheiro: Model.Product.Image1, Credito: Model.Product.Image1Credit),
+        (Slot: 2, Nome: "Detalhe 1", Ficheiro: Model.Product.Image2, Credito: Model.Product.Image2Credit),
+        (Slot: 3, Nome: "Detalhe 2", Ficheiro: Model.Product.Image3, Credito: Model.Product.Image3Credit)
+    };
+}
+
+<style>
+    .foto-actual img { width: 100%; height: 150px; object-fit: contain; background: #f7f7f7; }
+    .foto-candidata img { width: 100%; height: 170px; object-fit: cover; background: #f7f7f7; }
+    .foto-credito { font-size: 11px; color: #777; word-break: break-word; }
+    .foto-candidata { border: 1px solid #e6e6e6; border-radius: 4px; padding: 8px; margin-bottom: 18px; }
+</style>
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Fotografias de @Model.Product.Name</h2>
+        <div>
+            <a asp-controller="Products" asp-action="Edit" asp-route-id="@Model.Product.Id" class="btn btn-sm btn-outline-secondary">Editar produto</a>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-sm btn-outline-secondary">Voltar a lista</a>
+        </div>
+    </div>
+
+    <h3 class="h6 text-uppercase text-muted">No catalogo agora</h3>
+    <div class="row mb-5">
+        @foreach (var actual in actuais)
+        {
+            <div class="col-md-4 foto-actual">
+                <img src="@ImageHelper.GetImageLink(actual.Ficheiro, "products", Model.Product.Name)"
+                     asp-append-version="true" alt="@actual.Nome" />
+                <p class="mb-1 mt-2"><strong>@actual.Slot. @actual.Nome</strong></p>
+                @if (!string.IsNullOrWhiteSpace(actual.Credito))
+                {
+                    <p class="foto-credito">@actual.Credito</p>
+                }
+            </div>
+        }
+    </div>
+
+    <h3 class="h6 text-uppercase text-muted">Sugestoes da Wikimedia Commons</h3>
+
+    @if (Model.Photos.Count == 0)
+    {
+        <div class="alert alert-warning">
+            Nao encontramos fotografias para este nome. A busca usa o nome cientifico
+            quando ele esta entre parenteses no nome do produto — por exemplo
+            <em>Snake Plant (Sansevieria)</em>. Experimenta acrescenta-lo e voltar aqui.
+        </div>
+    }
+    else
+    {
+        <p class="text-muted small">
+            Escolhe em que lugar queres cada fotografia. Ao escolher, a imagem e
+            descarregada para o servidor e gravada no produto, com o credito do autor.
+            Fotografias da Wikimedia Commons, sob licenca livre.
+        </p>
+
+        <div class="row">
+            @foreach (var foto in Model.Photos)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="foto-candidata">
+                        <a href="@foto.PageUrl" target="_blank" rel="noopener noreferrer">
+                            <img src="@foto.ThumbUrl" alt="@foto.Title" loading="lazy" />
+                        </a>
+
+                        <p class="foto-credito mt-2 mb-2">
+                            @(string.IsNullOrWhiteSpace(foto.Author) ? "Autor nao indicado" : foto.Author)
+                            @if (!string.IsNullOrWhiteSpace(foto.License))
+                            {
+                                <text> · @foto.License</text>
+                            }
+                        </p>
+
+                        <div class="btn-group btn-group-sm w-100" role="group">
+                            @for (int slot = 1; slot <= 3; slot++)
+                            {
+                                <form asp-action="Apply" method="post" class="w-100">
+                                    <input type="hidden" name="id" value="@Model.Product.Id" />
+                                    <input type="hidden" name="slot" value="@slot" />
+                                    <input type="hidden" name="title" value="@foto.Title" />
+                                    <input type="hidden" name="credit" value="@foto.Credit" />
+                                    <button type="submit" class="btn btn-sm btn-outline-dark w-100"
+                                            title="@(slot == 1 ? "Usar como imagem principal" : $"Usar como detalhe {slot - 1}")">
+                                        @slot
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

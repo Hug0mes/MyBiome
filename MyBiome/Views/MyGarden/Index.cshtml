@@ -1,4 +1,4 @@
-@model MyBiome.Models.ViewModels.MyGardenViewModel
+﻿@model MyBiome.Models.ViewModels.MyGardenViewModel
 @{
     ViewData["Title"] = "O meu jardim";
 }
@@ -50,7 +50,7 @@
                             <div class="row no-gutters">
                                 <div class="col-md-3">
                                     <img class="img-fluid rounded-left h-100" style="object-fit:cover;"
-                                         src="@ImageHelper.GetImageLink(plant.Product.Image1, "products")"
+                                         src="@ImageHelper.GetImageLink(plant.Product.Image1, "products", plant.Product.Name)"
                                          alt="@plant.Product.Name" asp-append-version="true" />
                                 </div>
 

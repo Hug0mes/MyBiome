@@ -49,6 +49,16 @@ namespace MyBiome.Models
 
         public string Image3 { get; set; } = "noimage.png";
 
+        // Quem tirou a fotografia e sob que licenca. Preenchido quando a
+        // fotografia vem da Wikimedia Commons: as licencas Creative Commons
+        // obrigam a creditar o autor, por isso sem isto a foto nao pode ser
+        // usada. Vazio nas fotografias carregadas a mao.
+        public string? Image1Credit { get; set; }
+
+        public string? Image2Credit { get; set; }
+
+        public string? Image3Credit { get; set; }
+
     
         public int SubCategoryId { get; set; }
 

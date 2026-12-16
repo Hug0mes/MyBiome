@@ -17,7 +17,7 @@
             @Html.DisplayNameFor(model => model.Name)
         </dt>
         <dd class = "col-sm-10">
-                <img style="  background-size: cover;" src=@ImageHelper.GetImageLink(Model.Image1, "products") class="rounded" height="80" width="80" asp-append-version="true" />
+                <img style="  background-size: cover;" src=@ImageHelper.GetImageLink(Model.Image1, "products", Model.Name) class="rounded" height="80" width="80" asp-append-version="true" />
         </dd>
     </dl>
     

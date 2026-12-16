@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
 using MyBiome.Models;
@@ -45,6 +45,16 @@ builder.Services.AddMvc().AddNToastNotifyToastr(new ToastrOptions
     ProgressBar = false,
     PositionClass = ToastPositions.BottomCenter
 });
+
+// Sugestao de fotografias de plantas (Wikimedia Commons). O tempo limite
+// e curto de proposito: se a Wikimedia estiver lenta, o backoffice nao fica
+// a espera dela.
+builder.Services.AddHttpClient("wikimedia", cliente =>
+{
+    cliente.Timeout = TimeSpan.FromSeconds(12);
+});
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<PlantPhotoFinder>();
 
 // ---------- Sessao (carrinho de compras) ----------
 builder.Services.AddDistributedMemoryCache();

@@ -56,7 +56,7 @@
                     <tr>
                         <td>@product.Name</td>
                         <td>
-                            <img class="rounded" src="@ImageHelper.GetImageLink(product.Image1, "products")" height="70" width="auto" asp-append-version="true" />
+                            <img class="rounded" src="@ImageHelper.GetImageLink(product.Image1, "products", product.Name)" height="70" width="auto" asp-append-version="true" />
                         </td>
                         <td>@product.Price €</td>
                         <td>@product.Height x @product.Whidh</td>
@@ -67,6 +67,7 @@
                         <td>
                             <a class="btn btn-primary" asp-action="Details" asp-route-id="@product.Id">Details</a>
                             <a class="btn btn-primary" asp-action="Edit" asp-route-id="@product.Id">Edit</a>
+                            <a class="btn btn-outline-primary" asp-controller="ProductPhotos" asp-action="Suggest" asp-route-id="@product.Id">Fotos</a>
 
                             @if(product.Status =="Inactive"){
 
