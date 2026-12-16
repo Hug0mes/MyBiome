@@ -32,6 +32,24 @@
 	<link rel="stylesheet" href="~/css/aos.css">
 	<link rel="stylesheet" href="~/css/style.css">
 
+	<style>
+		/* Bolinha com o numero de artigos no icone do carrinho. */
+		.small-cart-count {
+			position: absolute;
+			top: -6px;
+			right: -10px;
+			min-width: 18px;
+			height: 18px;
+			padding: 0 4px;
+			border-radius: 9px;
+			background: #4d7e3e;
+			color: #fff;
+			font-size: 11px;
+			line-height: 18px;
+			text-align: center;
+			font-weight: 700;
+		}
+	</style>
 </head>
 
 <body>
@@ -92,7 +110,7 @@
 								<li><a asp-controller="Dashboard" asp-action="Favorites">Favorites</a></li>
 								<li><a asp-controller="MyGarden" asp-action="Index">O meu jardim</a></li>
 								<li><a asp-controller="Order" asp-action="index">My orders</a></li>
-								<li><a >Cart</a></li>
+								<li><a asp-controller="Cart" asp-action="Index">Cart</a></li>
 								
 							
 							</ul>
@@ -123,15 +141,10 @@
 								<path fill-rule="evenodd" d="M13 14s1 0 1-1-1-4-6-4-6 3-6 4 1 1 1 1h10zm-9.995-.944v-.002.002zM3.022 13h9.956a.274.274 0 0 0 .014-.002l.008-.002c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664a1.05 1.05 0 0 0 .022.004zm9.974.056v-.002.002zM8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
 							</svg>
 						</a>
-						@*@{
-							List<CartItem> cart = HttpContext.Session.GetJson<List<CartItem>>("Cart") ?? new List<CartItem>();
-							int itemCount = cart.Sum(c => c.Quantity);
-						}*@
-						<a asp-controller="cart" asp-action="index" class="cart">
-							<svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-cart" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-								<path fill-rule="evenodd" d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm7 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
-							</svg>
-						</a>
+						@* A contagem estava comentada aqui. Passa para o SmallCart, um
+						   view component que ja existia no projecto sem vista nem
+						   ninguem que o chamasse. *@
+						@await Component.InvokeAsync("SmallCart")
 
 					</div>
 

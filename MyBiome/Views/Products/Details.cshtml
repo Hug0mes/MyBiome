@@ -30,9 +30,26 @@
 				<h6 class="text-muted"> @Model.Height x @Model.Whidh</h6>
 				<p class="description"> @Html.DisplayFor(model => model.Description)</p>
 				<h5 class="price"> @Html.DisplayFor(model => model.Price)€ </h5>
-				<a class="btn btn-primary btn-sm" asp-controller="Cart" asp-action="Add"  asp-route-id="@Model.Id" >Add to cart</a>
-				  
-				<button class="btn btn-primary btn-sm" asp-controller="Favorites" asp-action="AddToFavorite" asp-route-id="@Model.Id">Add to favorites</button>
+				@if (Model.Stock > 0)
+				{
+					<p class="text-muted small mb-2">@Model.Stock em stock</p>
+
+					@* Era um link GET; passa a POST, como as restantes accoes do
+					   carrinho. *@
+					<form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+						<input type="hidden" name="id" value="@Model.Id" />
+						<input type="hidden" name="returnUrl" value="@Url.Action("Details", "Products", new { id = Model.Id })" />
+						<button type="submit" class="btn btn-primary btn-sm">Adicionar ao carrinho</button>
+					</form>
+				}
+				else
+				{
+					<p class="text-muted mb-2">Esgotado de momento.</p>
+				}
+
+				@* Era um <button> com asp-controller/asp-action, atributos que so
+				   funcionam em <a>: o botao dos favoritos nao fazia nada. *@
+				<a class="btn btn-outline-primary btn-sm" asp-controller="Favorites" asp-action="AddToFavorite" asp-route-id="@Model.Id">Adicionar aos favoritos</a>
 			</div>
 		</div>
 	</div>

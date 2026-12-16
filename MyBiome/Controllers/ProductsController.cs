@@ -57,6 +57,7 @@ namespace MyBiome.Controllers
             ViewBag.SearchString = searchString;
             ViewBag.CategoryId = categoryId;
             ViewBag.SortOption = sortOption;
+            ViewData["ReturnUrl"] = UrlDaLista(searchString, categoryId, sortOption);
 
             return View(viewModel);
         }
@@ -75,8 +76,16 @@ namespace MyBiome.Controllers
         {
             var produtos = await FiltrarProdutos(searchString, categoryId, sortOption);
 
+            // Depois de meter no carrinho, a pessoa volta para a lista como a
+            // tinha, nao para este endereco, que so devolve um pedaco de HTML.
+            ViewData["ReturnUrl"] = UrlDaLista(searchString, categoryId, sortOption);
+
             return PartialView("_ProductGrid", produtos);
         }
+
+        private string UrlDaLista(string? searchString, int? categoryId, int sortOption) =>
+            Url.Action(nameof(ListProducts), "Products",
+                new { searchString, categoryId, sortOption }) ?? "/";
 
         private async Task<List<Products>> FiltrarProdutos(string? searchString, int? categoryId, int sortOption)
         {

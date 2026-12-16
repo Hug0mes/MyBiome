@@ -1,4 +1,9 @@
-@model List<Products>
+﻿@model List<Products>
+@{
+    // Para onde voltar depois de meter no carrinho: a lista como a pessoa a
+    // tem, filtros e ordenacao incluidos.
+    string returnUrl = ViewData["ReturnUrl"] as string ?? Url.Action("ListProducts", "Products")!;
+}
 @*
     A grelha de produtos da loja. Usada pela ListProducts no primeiro
     carregamento e devolvida pela SearchProducts a cada pesquisa, para o
@@ -20,9 +25,15 @@
             <div class="product-item">
                 <div class="label new top-right" style="background-color:transparent;">
                     <div class="content" style="transform: rotate(90deg);">
-                        <a asp-controller="Cart" asp-action="Add" asp-route-id="@products.Id">
-                            <img style="width: 19px; height: 19px; opacity:0.8; box-shadow: 2px 2px 1px 1px rgba(255, 255, 255, 0.5);" src="~/images/icons/cart.png" alt="Adicionar ao carrinho" />
-                        </a>
+                        @* Era um link GET: bastava alguem seguir links na pagina
+                           (um pre-carregador, um robot) para encher o carrinho. *@
+                        <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@products.Id" />
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button type="submit" class="btn p-0 border-0 bg-transparent" title="Adicionar ao carrinho">
+                                <img style="width: 19px; height: 19px; opacity:0.8; box-shadow: 2px 2px 1px 1px rgba(255, 255, 255, 0.5);" src="~/images/icons/cart.png" alt="Adicionar ao carrinho" />
+                            </button>
+                        </form>
                         <a asp-controller="Favorites" asp-action="AddToFavorite" asp-route-id="@products.Id">
                             <img style="width: 19px; height: 19px;" src="~/images/icons/empty_heart.png" alt="Adicionar aos favoritos" />
                         </a>

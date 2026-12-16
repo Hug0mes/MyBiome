@@ -220,44 +220,6 @@ namespace MyBiome.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("MyBiome.Models.CartItem", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
-
-                    b.Property<string>("Image")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("OrdersId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("ProductId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ProductName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Stock")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OrdersId");
-
-                    b.ToTable("CartItem");
-                });
-
             modelBuilder.Entity("MyBiome.Models.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -455,7 +417,6 @@ namespace MyBiome.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("OrderNotes")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("OrderStatus")
@@ -727,13 +688,6 @@ namespace MyBiome.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("MyBiome.Models.CartItem", b =>
-                {
-                    b.HasOne("MyBiome.Models.Orders", null)
-                        .WithMany("CartItems")
-                        .HasForeignKey("OrdersId");
-                });
-
             modelBuilder.Entity("MyBiome.Models.Customers", b =>
                 {
                     b.HasOne("MyBiome.Models.AppUser", "AppUser")
@@ -849,11 +803,6 @@ namespace MyBiome.Migrations
                     b.Navigation("Products");
 
                     b.Navigation("SubCategories");
-                });
-
-            modelBuilder.Entity("MyBiome.Models.Orders", b =>
-                {
-                    b.Navigation("CartItems");
                 });
 
             modelBuilder.Entity("MyBiome.Models.Products", b =>
