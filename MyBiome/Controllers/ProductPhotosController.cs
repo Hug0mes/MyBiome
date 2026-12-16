@@ -71,7 +71,7 @@ namespace MyBiome.Controllers
 
             if (sugestoes.Count == 0)
             {
-                _toast.AddWarningToastMessage($"Nao encontramos fotografias para \"{procura}\".");
+                _toast.AddWarningToastMessage($"No photographs found for \"{procura}\".");
             }
 
             return View(new ProductPhotosViewModel
@@ -115,7 +115,7 @@ namespace MyBiome.Controllers
 
             if (ficheiro == null)
             {
-                _toast.AddErrorToastMessage("Nao foi possivel descarregar essa fotografia.");
+                _toast.AddErrorToastMessage("That photograph could not be downloaded.");
                 return RedirectToAction(nameof(Suggest), new { id, termo });
             }
 
@@ -146,7 +146,7 @@ namespace MyBiome.Controllers
 
             await ApagarAnterior(anterior, ct);
 
-            _toast.AddSuccessToastMessage($"Imagem {slot} de {produto.Name} actualizada.");
+            _toast.AddSuccessToastMessage($"Image {slot} of {produto.Name} updated.");
 
             return RedirectToAction(nameof(Suggest), new { id, termo });
         }

@@ -1,7 +1,7 @@
 ﻿@model ProductPhotosViewModel
 
 @{
-    ViewData["Title"] = "Sugerir fotografias";
+    ViewData["Title"] = "Suggest photographs";
     Layout = "~/Views/Dashboard/_Layout.cshtml";
 }
 
@@ -15,20 +15,20 @@
 <div class="container-fluid py-4">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h4 mb-0">Fotografias de @Model.Titulo</h2>
+        <h2 class="h4 mb-0">Photographs for @Model.Titulo</h2>
         <div>
             @if (Model.EditarPara != null)
             {
-                <a href="@Model.EditarPara" class="btn btn-sm btn-outline-secondary">Editar</a>
+                <a href="@Model.EditarPara" class="btn btn-sm btn-outline-secondary">Edit</a>
             }
             @if (Model.VoltarPara != null)
             {
-                <a href="@Model.VoltarPara" class="btn btn-sm btn-outline-secondary">Voltar a lista</a>
+                <a href="@Model.VoltarPara" class="btn btn-sm btn-outline-secondary">Back to the list</a>
             }
         </div>
     </div>
 
-    <h3 class="h6 text-uppercase text-muted">No catalogo agora</h3>
+    <h3 class="h6 text-uppercase text-muted">In the catalogue now</h3>
     <div class="row mb-4">
         @foreach (var lugar in Model.Lugares)
         {
@@ -48,32 +48,32 @@
        nome do produto so para experimentar outra busca. *@
     <form method="get" action="@Model.AccaoProcurar" class="form-inline mb-4">
         <input type="hidden" name="id" value="@Model.Id" />
-        <label class="mr-2 text-muted small" for="termo">Procurar por outro nome</label>
+        <label class="mr-2 text-muted small" for="termo">Search under another name</label>
         <input type="text" id="termo" name="termo" value="@Model.Termo" class="form-control form-control-sm mr-2"
                placeholder="@Model.Titulo" style="min-width: 260px;" />
-        <button type="submit" class="btn btn-sm btn-outline-dark">Procurar</button>
+        <button type="submit" class="btn btn-sm btn-outline-dark">Search</button>
         @if (!string.IsNullOrWhiteSpace(Model.Termo))
         {
-            <a href="@Model.AccaoProcurar" class="btn btn-sm btn-link">voltar ao nome</a>
+            <a href="@Model.AccaoProcurar" class="btn btn-sm btn-link">back to the name</a>
         }
     </form>
 
-    <h3 class="h6 text-uppercase text-muted">Sugestoes da Wikimedia Commons</h3>
+    <h3 class="h6 text-uppercase text-muted">Suggestions from Wikimedia Commons</h3>
 
     @if (Model.Photos.Count == 0)
     {
         <div class="alert alert-warning">
-            Nao encontramos fotografias com esse nome. A busca acerta melhor com o
-            nome cientifico — <em>Lavandula angustifolia</em> em vez de <em>Lavanda</em>.
-            Experimenta escreve-lo na caixa acima.
+            No photographs found under that name. The search does better with the
+            scientific name — <em>Lavandula angustifolia</em> rather than <em>Lavender</em>.
+            Try typing it in the box above.
         </div>
     }
     else
     {
         <p class="text-muted small">
-            Escolhe em que lugar queres cada fotografia. Ao escolher, a imagem e
-            descarregada para o servidor e gravada, com o credito do autor.
-            Fotografias da Wikimedia Commons, sob licenca livre.
+            Choose which slot each photograph goes in. On choosing, the image is
+            downloaded to the server and saved, with credit to the author.
+            Photographs from Wikimedia Commons, under a free licence.
         </p>
 
         <div class="row">
@@ -86,7 +86,7 @@
                         </a>
 
                         <p class="foto-credito mt-2 mb-2">
-                            @(string.IsNullOrWhiteSpace(foto.Author) ? "Autor nao indicado" : foto.Author)
+                            @(string.IsNullOrWhiteSpace(foto.Author) ? "Author not given" : foto.Author)
                             @if (!string.IsNullOrWhiteSpace(foto.License))
                             {
                                 <text> · @foto.License</text>
@@ -103,8 +103,8 @@
                                     <input type="hidden" name="title" value="@foto.Title" />
                                     <input type="hidden" name="credit" value="@foto.Credit" />
                                     <input type="hidden" name="termo" value="@Model.Termo" />
-                                    <button type="submit" class="btn btn-sm btn-outline-dark w-100" title="Usar em @lugar.Nome">
-                                        @(Model.Lugares.Count == 1 ? "Usar" : lugar.Numero.ToString())
+                                    <button type="submit" class="btn btn-sm btn-outline-dark w-100" title="Use for @lugar.Nome">
+                                        @(Model.Lugares.Count == 1 ? "Use" : lugar.Numero.ToString())
                                     </button>
                                 </form>
                             }

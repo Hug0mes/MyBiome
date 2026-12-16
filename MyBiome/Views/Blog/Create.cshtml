@@ -1,8 +1,8 @@
-@model BlogPostForm
+﻿@model BlogPostForm
 
 @{
     bool aEditar = Model.Id != 0;
-    ViewData["Title"] = aEditar ? "Editar publicacao" : "Escrever";
+    ViewData["Title"] = aEditar ? "Edit post" : "Write";
     ViewData["SemFecho"] = true;
 }
 
@@ -11,10 +11,10 @@
         <div class="row">
             <div class="col-lg-8 mx-auto">
 
-                <p class="mb-4"><a asp-action="Index">&larr; Novidades</a></p>
+                <p class="mb-4"><a asp-action="Index">&larr; News</a></p>
 
-                <h1 class="h3 mb-1">@(aEditar ? "Editar" : "Nova publicacao")</h1>
-                <p class="text-muted mb-4">Modelo: <strong>@Model.Template</strong></p>
+                <h1 class="h3 mb-1">@(aEditar ? "Edit" : "New post")</h1>
+                <p class="text-muted mb-4">Template: <strong>@Model.Template</strong></p>
 
                 <form asp-action="@(aEditar ? "Edit" : "Create")" asp-route-id="@(aEditar ? Model.Id : (int?)null)"
                       method="post" enctype="multipart/form-data">
@@ -25,56 +25,56 @@
                     <input type="hidden" asp-for="Id" />
 
                     <div class="form-group">
-                        <label asp-for="Title">Titulo</label>
+                        <label asp-for="Title">Title</label>
                         <input asp-for="Title" class="form-control" autofocus />
                         <span asp-validation-for="Title" class="text-danger"></span>
                     </div>
 
-                    @if (Model.Template == PostTemplate.Artigo)
+                    @if (Model.Template == PostTemplate.Article)
                     {
                         <div class="form-group">
-                            <label asp-for="Summary">Linha de abertura</label>
+                            <label asp-for="Summary">Opening line</label>
                             <input asp-for="Summary" class="form-control" />
-                            <small class="form-text text-muted">Uma frase. E o que aparece na lista.</small>
+                            <small class="form-text text-muted">One sentence. This is what shows in the list.</small>
                             <span asp-validation-for="Summary" class="text-danger"></span>
                         </div>
 
                         <div class="form-group">
-                            <label asp-for="Cover">Capa</label>
+                            <label asp-for="Cover">Cover</label>
                             @if (!string.IsNullOrWhiteSpace(Model.CoverActual))
                             {
                                 <div class="mb-2">
                                     <img src="~/images/blog/@Model.CoverActual" alt="" style="max-height: 130px;" />
                                     <label class="d-block mt-1 small">
-                                        <input type="checkbox" asp-for="RemoverCapa" /> tirar esta capa
+                                        <input type="checkbox" asp-for="RemoverCapa" /> remove this cover
                                     </label>
                                 </div>
                             }
                             <input asp-for="Cover" type="file" class="form-control-file" accept="image/*" />
-                            <small class="form-text text-muted">JPG, PNG, WEBP ou GIF, ate 6 MB.</small>
+                            <small class="form-text text-muted">JPG, PNG, WEBP or GIF, up to 6 MB.</small>
                         </div>
                     }
 
                     <div class="form-group">
-                        <label asp-for="Body">Texto</label>
-                        <textarea asp-for="Body" class="form-control" rows="@(Model.Template == PostTemplate.Nota ? 6 : 14)"></textarea>
-                        <small class="form-text text-muted">Deixa uma linha em branco entre paragrafos.</small>
+                        <label asp-for="Body">Text</label>
+                        <textarea asp-for="Body" class="form-control" rows="@(Model.Template == PostTemplate.Note ? 6 : 14)"></textarea>
+                        <small class="form-text text-muted">Leave a blank line between paragraphs.</small>
                         <span asp-validation-for="Body" class="text-danger"></span>
                     </div>
 
-                    @if (Model.Template == PostTemplate.Galeria)
+                    @if (Model.Template == PostTemplate.Gallery)
                     {
                         @if (Model.FotosActuais.Count > 0)
                         {
                             <div class="form-group">
-                                <label>Fotografias que ja la estao</label>
+                                <label>Photographs already there</label>
                                 <div class="row">
                                     @foreach (var foto in Model.FotosActuais)
                                     {
                                         <div class="col-4 col-md-3 mb-3 text-center">
                                             <img src="~/images/blog/@foto.FileName" alt="" style="width: 100%; height: 90px; object-fit: cover;" />
                                             <label class="small d-block mt-1">
-                                                <input type="checkbox" name="ApagarFotos" value="@foto.Id" /> apagar
+                                                <input type="checkbox" name="ApagarFotos" value="@foto.Id" /> delete
                                             </label>
                                         </div>
                                     }
@@ -83,37 +83,37 @@
                         }
 
                         <div class="form-group">
-                            <label>Juntar fotografias</label>
+                            <label>Add photographs</label>
                             @for (int i = 0; i < 4; i++)
                             {
                                 <div class="d-flex mb-2" style="gap: 8px;">
                                     <input type="file" name="Fotos" class="form-control-file" accept="image/*" style="flex: 1;" />
-                                    <input type="text" name="Legendas" class="form-control" placeholder="legenda (opcional)" style="flex: 1;" />
+                                    <input type="text" name="Legendas" class="form-control" placeholder="caption (optional)" style="flex: 1;" />
                                 </div>
                             }
                         </div>
                     }
 
                     <div class="form-group">
-                        <label asp-for="LinkUrl">Link (opcional)</label>
+                        <label asp-for="LinkUrl">Link (optional)</label>
                         <input asp-for="LinkUrl" class="form-control" placeholder="https://..." />
                         <span asp-validation-for="LinkUrl" class="text-danger"></span>
                     </div>
 
                     <div class="form-group">
-                        <label asp-for="LinkText">Texto do link</label>
-                        <input asp-for="LinkText" class="form-control" placeholder="Ver a planta na loja" />
+                        <label asp-for="LinkText">Link text</label>
+                        <input asp-for="LinkText" class="form-control" placeholder="See the plant in the shop" />
                     </div>
 
                     <div class="form-group">
                         <label>
-                            <input type="checkbox" asp-for="Published" /> publicar ja
+                            <input type="checkbox" asp-for="Published" /> publish now
                         </label>
-                        <small class="form-text text-muted">Sem isto fica rascunho, visivel so para ti.</small>
+                        <small class="form-text text-muted">Without this it stays a draft, visible only to you.</small>
                     </div>
 
-                    <button type="submit" class="btn btn-black">@(aEditar ? "Guardar" : "Publicar")</button>
-                    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+                    <button type="submit" class="btn btn-black">@(aEditar ? "Save" : "Publish")</button>
+                    <a asp-action="Index" class="btn btn-link">Cancel</a>
 
                 </form>
 

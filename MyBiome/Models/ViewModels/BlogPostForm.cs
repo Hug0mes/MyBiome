@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using MyBiome.Models;
 
 namespace MyBiome.Models.ViewModels
@@ -12,19 +12,19 @@ namespace MyBiome.Models.ViewModels
     {
         public int Id { get; set; }
 
-        public PostTemplate Template { get; set; } = PostTemplate.Nota;
+        public PostTemplate Template { get; set; } = PostTemplate.Note;
 
-        [Required(ErrorMessage = "A publicacao precisa de um titulo")]
-        [StringLength(160, ErrorMessage = "O titulo nao pode passar de 160 caracteres")]
+        [Required(ErrorMessage = "The post needs a title")]
+        [StringLength(160, ErrorMessage = "The title cannot be longer than 160 characters")]
         public string Title { get; set; } = string.Empty;
 
-        [StringLength(400, ErrorMessage = "O resumo nao pode passar de 400 caracteres")]
+        [StringLength(400, ErrorMessage = "The summary cannot be longer than 400 characters")]
         public string? Summary { get; set; }
 
-        [Required(ErrorMessage = "Escreve alguma coisa")]
+        [Required(ErrorMessage = "Write something")]
         public string Body { get; set; } = string.Empty;
 
-        [Url(ErrorMessage = "O link tem de ser um endereco completo, a comecar por https://")]
+        [Url(ErrorMessage = "The link must be a full address, starting with https://")]
         public string? LinkUrl { get; set; }
 
         [StringLength(80)]

@@ -1,10 +1,10 @@
-@model BlogPost
+﻿@model BlogPost
 @*
     Uma publicacao na pilha do blog. O modelo escolhido manda no desenho.
 *@
 @{
-    string quando = (Model.PublishedAt ?? Model.CreatedAt).ToLocalTime().ToString("d 'de' MMMM 'de' yyyy",
-        new System.Globalization.CultureInfo("pt-PT"));
+    string quando = (Model.PublishedAt ?? Model.CreatedAt).ToLocalTime().ToString("d MMMM yyyy",
+        new System.Globalization.CultureInfo("en-GB"));
 
     var fotos = Model.Images?.OrderBy(i => i.Ordem).ToList() ?? new List<BlogImage>();
 }
@@ -13,10 +13,10 @@
 
     @if (!Model.Published)
     {
-        <span class="post-rascunho">Rascunho</span>
+        <span class="post-rascunho">Draft</span>
     }
 
-    @if (Model.Template == PostTemplate.Artigo && !string.IsNullOrWhiteSpace(Model.CoverImage))
+    @if (Model.Template == PostTemplate.Article && !string.IsNullOrWhiteSpace(Model.CoverImage))
     {
         <a class="post-capa" asp-action="Details" asp-route-id="@Model.Id">
             <img src="~/images/blog/@Model.CoverImage" alt="@Model.Title" loading="lazy" />
@@ -29,17 +29,17 @@
         <a asp-action="Details" asp-route-id="@Model.Id">@Model.Title</a>
     </h2>
 
-    @if (Model.Template == PostTemplate.Artigo && !string.IsNullOrWhiteSpace(Model.Summary))
+    @if (Model.Template == PostTemplate.Article && !string.IsNullOrWhiteSpace(Model.Summary))
     {
         <p class="post-resumo">@Model.Summary</p>
     }
 
-    @if (Model.Template == PostTemplate.Nota)
+    @if (Model.Template == PostTemplate.Note)
     {
         <div class="post-corpo"><partial name="_Corpo" model="@Model.Body" /></div>
     }
 
-    @if (Model.Template == PostTemplate.Galeria)
+    @if (Model.Template == PostTemplate.Gallery)
     {
         <div class="post-corpo"><partial name="_Corpo" model="@Model.Body" /></div>
 
@@ -62,7 +62,7 @@
 
     <p class="post-ler">
         <a asp-action="Details" asp-route-id="@Model.Id">
-            @(Model.Template == PostTemplate.Nota ? "Ver a publicacao" : "Continuar a ler") <span class="seta">&rarr;</span>
+            @(Model.Template == PostTemplate.Note ? "Open the post" : "Keep reading") <span class="seta">&rarr;</span>
         </a>
     </p>
 

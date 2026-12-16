@@ -1,6 +1,6 @@
-@model MyBiome.Models.ViewModels.PlantFinderViewModel
+﻿@model MyBiome.Models.ViewModels.PlantFinderViewModel
 @{
-    ViewData["Title"] = "Encontra a tua planta";
+    ViewData["Title"] = "Find your plant";
 }
 
 @*
@@ -59,8 +59,8 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>Encontra a tua planta</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>Encontra a tua planta</strong></p>
+                <h1>Find your plant</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>Find your plant</strong></p>
             </div>
         </div>
     </div>
@@ -70,7 +70,7 @@
     <div class="container">
         <div class="row justify-content-center mb-5">
             <div class="col-lg-8 text-center">
-                <p class="lead">Quatro perguntas sobre a tua casa e os teus habitos. Nao ha respostas erradas, so plantas mal escolhidas.</p>
+                <p class="lead">Four questions about your home and your habits. There are no wrong answers, only badly chosen plants.</p>
             </div>
         </div>
 
@@ -79,108 +79,108 @@
                 <div class="col-lg-9">
 
                     <div class="pf-question">
-                        <h4 class="mb-3">1. Quanta luz tem o sitio onde a vais por?</h4>
+                        <h4 class="mb-3">1. How much light does the spot get?</h4>
                         <div class="row">
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="light" id="luz1" value="Shade" autocomplete="off">
                                 <label for="luz1">
-                                    <strong>Pouca luz</strong>
-                                    <small>Canto da sala, casa de banho, divisao interior</small>
+                                    <strong>Low light</strong>
+                                    <small>A corner of the room, a bathroom, an inner space</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="light" id="luz2" value="Indirect" autocomplete="off" checked>
                                 <label for="luz2">
-                                    <strong>Luz indirecta</strong>
-                                    <small>Perto de uma janela, mas sem sol a bater</small>
+                                    <strong>Indirect light</strong>
+                                    <small>Near a window, but out of direct sun</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="light" id="luz3" value="FullSun" autocomplete="off">
                                 <label for="luz3">
-                                    <strong>Sol directo</strong>
-                                    <small>Peitoril virado a sul, varanda, terraco</small>
+                                    <strong>Full sun</strong>
+                                    <small>A south-facing sill, a balcony, a terrace</small>
                                 </label>
                             </div>
                         </div>
                     </div>
 
                     <div class="pf-question">
-                        <h4 class="mb-3">2. Com que frequencia te lembras de regar?</h4>
+                        <h4 class="mb-3">2. How often do you remember to water?</h4>
                         <div class="row">
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="watering" id="rega1" value="4" autocomplete="off">
                                 <label for="rega1">
-                                    <strong>De poucos em poucos dias</strong>
-                                    <small>Gosto de tratar delas</small>
+                                    <strong>Every few days</strong>
+                                    <small>I enjoy looking after them</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="watering" id="rega2" value="10" autocomplete="off" checked>
                                 <label for="rega2">
-                                    <strong>Uma vez por semana</strong>
-                                    <small>Quando me lembro</small>
+                                    <strong>Once a week</strong>
+                                    <small>When I remember</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="watering" id="rega3" value="21" autocomplete="off">
                                 <label for="rega3">
-                                    <strong>Raramente</strong>
-                                    <small>Sejamos honestos: esqueco-me</small>
+                                    <strong>Rarely</strong>
+                                    <small>Let us be honest: I forget</small>
                                 </label>
                             </div>
                         </div>
                     </div>
 
                     <div class="pf-question">
-                        <h4 class="mb-3">3. Tens gatos ou caes em casa?</h4>
+                        <h4 class="mb-3">3. Do you have cats or dogs at home?</h4>
                         <div class="row">
                             <div class="col-md-6 mb-3 pf-option">
                                 <input type="radio" name="pets" id="pets1" value="true" autocomplete="off">
                                 <label for="pets1">
-                                    <strong>Sim</strong>
-                                    <small>Mostra-me so as que nao sao toxicas</small>
+                                    <strong>Yes</strong>
+                                    <small>Only show me the ones that are not toxic</small>
                                 </label>
                             </div>
                             <div class="col-md-6 mb-3 pf-option">
                                 <input type="radio" name="pets" id="pets2" value="false" autocomplete="off" checked>
                                 <label for="pets2">
-                                    <strong>Nao</strong>
-                                    <small>Sem restricoes</small>
+                                    <strong>No</strong>
+                                    <small>No restrictions</small>
                                 </label>
                             </div>
                         </div>
                     </div>
 
                     <div class="pf-question">
-                        <h4 class="mb-3">4. Ja cuidaste de plantas antes?</h4>
+                        <h4 class="mb-3">4. Have you looked after plants before?</h4>
                         <div class="row">
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="experience" id="exp1" value="Easy" autocomplete="off" checked>
                                 <label for="exp1">
-                                    <strong>E a minha primeira</strong>
-                                    <small>Quero algo que perdoe erros</small>
+                                    <strong>This is my first</strong>
+                                    <small>I want one that forgives mistakes</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="experience" id="exp2" value="Medium" autocomplete="off">
                                 <label for="exp2">
-                                    <strong>Ja tenho algumas</strong>
-                                    <small>Safo-me bem</small>
+                                    <strong>I already have a few</strong>
+                                    <small>I manage well enough</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="experience" id="exp3" value="Hard" autocomplete="off">
                                 <label for="exp3">
-                                    <strong>Tenho jeito</strong>
-                                    <small>Aceito um desafio</small>
+                                    <strong>I have a green thumb</strong>
+                                    <small>I will take a challenge</small>
                                 </label>
                             </div>
                         </div>
                     </div>
 
                     <div class="text-center">
-                        <button type="submit" class="btn btn-primary btn-lg px-5">Ver as minhas plantas</button>
+                        <button type="submit" class="btn btn-primary btn-lg px-5">Show me my plants</button>
                     </div>
 
                 </div>

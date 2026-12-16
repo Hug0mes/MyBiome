@@ -1,4 +1,4 @@
-@model CartViewModel
+﻿@model CartViewModel
 
 @{
     ViewData["Title"] = "Cart";
@@ -17,8 +17,8 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>Carrinho</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="Index">Home</a> / <strong>Carrinho</strong></p>
+                <h1>Cart</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="Index">Home</a> / <strong>Cart</strong></p>
             </div>
         </div>
     </div>
@@ -31,10 +31,10 @@
            vazio sem recarregar, o JavaScript troca-os. *@
         <div class="row" data-cart-empty hidden="@(!vazio)">
             <div class="col-md-8 mx-auto text-center">
-                <h3 class="h4 mb-4">O carrinho esta vazio.</h3>
+                <h3 class="h4 mb-4">Your cart is empty.</h3>
                 <p>
-                    <a href="@Url.Action("ListProducts", "Products")" class="btn btn-black btn-sm">Ver as plantas</a>
-                    <a href="@Url.Action("Index", "PlantFinder")" class="btn btn-outline-black btn-sm">Encontra a tua planta</a>
+                    <a href="@Url.Action("ListProducts", "Products")" class="btn btn-black btn-sm">Browse the plants</a>
+                    <a href="@Url.Action("Index", "PlantFinder")" class="btn btn-outline-black btn-sm">Find your plant</a>
                 </p>
             </div>
         </div>
@@ -46,12 +46,12 @@
                         <table class="table table-bordered">
                             <thead>
                                 <tr>
-                                    <th class="product-thumbnail">Imagem</th>
-                                    <th class="product-name">Produto</th>
-                                    <th class="product-price">Preco</th>
-                                    <th class="product-quantity">Quantidade</th>
+                                    <th class="product-thumbnail">Image</th>
+                                    <th class="product-name">Product</th>
+                                    <th class="product-price">Price</th>
+                                    <th class="product-quantity">Quantity</th>
                                     <th class="product-total">Total</th>
-                                    <th class="product-remove">Retirar</th>
+                                    <th class="product-remove">Remove</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -73,7 +73,7 @@
                                             </h2>
                                             @if (item.Quantity >= item.Stock)
                                             {
-                                                <small class="text-muted">Ultimas @item.Stock unidades</small>
+                                                <small class="text-muted">Last @item.Stock in stock</small>
                                             }
                                         </td>
 
@@ -88,7 +88,7 @@
                                                 <div class="input-group">
                                                     <div class="input-group-prepend">
                                                         <button type="submit" formaction="@Url.Action("Decrease")"
-                                                                class="btn btn-outline-black" title="Menos um">-</button>
+                                                                class="btn btn-outline-black" title="One less">-</button>
                                                     </div>
 
                                                     <input type="number" name="quantity" class="form-control text-center"
@@ -96,12 +96,12 @@
 
                                                     <div class="input-group-append">
                                                         <button type="submit" formaction="@Url.Action("Add")" data-cart-more
-                                                                class="btn btn-outline-black" title="Mais um"
+                                                                class="btn btn-outline-black" title="One more"
                                                                 @(item.Quantity >= item.Stock ? "disabled" : "")>+</button>
                                                     </div>
                                                 </div>
 
-                                                <button type="submit" class="btn btn-sm btn-link px-0 js-qty-submit">Actualizar</button>
+                                                <button type="submit" class="btn btn-sm btn-link px-0 js-qty-submit">Update</button>
                                             </form>
                                         </td>
 
@@ -110,7 +110,7 @@
                                         <td>
                                             <form asp-action="Remove" method="post" data-ajax="cart">
                                                 <input type="hidden" name="id" value="@item.ProductId" />
-                                                <button type="submit" class="btn btn-black btn-sm" title="Retirar do carrinho">X</button>
+                                                <button type="submit" class="btn btn-black btn-sm" title="Remove from cart">X</button>
                                             </form>
                                         </td>
                                     </tr>
@@ -125,13 +125,13 @@
                 <div class="col-md-6">
                     <div class="row mb-5">
                         <div class="col-md-6 mb-3 mb-md-0">
-                            <a href="@Url.Action("ListProducts", "Products")" class="btn btn-outline-black btn-sm btn-block">Continuar a comprar</a>
+                            <a href="@Url.Action("ListProducts", "Products")" class="btn btn-outline-black btn-sm btn-block">Keep shopping</a>
                         </div>
                         <div class="col-md-6">
                             @* O Clear existia no controller desde sempre, sem nenhum
                                botao que lhe chamasse. *@
                             <form asp-action="Clear" method="post" data-ajax="cart">
-                                <button type="submit" class="btn btn-outline-black btn-sm btn-block">Esvaziar carrinho</button>
+                                <button type="submit" class="btn btn-outline-black btn-sm btn-block">Empty cart</button>
                             </form>
                         </div>
                     </div>
@@ -153,7 +153,7 @@
                             </div>
                             <div class="row">
                                 <div class="col-md-12">
-                                    <a href="@Url.Action("Checkout", "Cart")" class="btn btn-black btn-lg py-3 btn-block">Finalizar compra</a>
+                                    <a href="@Url.Action("Checkout", "Cart")" class="btn btn-black btn-lg py-3 btn-block">Checkout</a>
                                 </div>
                             </div>
                         </div>

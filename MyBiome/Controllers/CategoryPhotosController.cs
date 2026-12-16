@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
@@ -58,8 +58,8 @@ namespace MyBiome.Controllers
             if (sugestoes.Count == 0)
             {
                 _toast.AddWarningToastMessage(
-                    $"Nao encontramos fotografias para \"{procura}\". " +
-                    "Experimenta o nome de uma planta desta categoria.");
+                    $"No photographs found for \"{procura}\". " +
+                    "Try the name of a plant from this category.");
             }
 
             return View("~/Views/ProductPhotos/Suggest.cshtml", new ProductPhotosViewModel
@@ -93,7 +93,7 @@ namespace MyBiome.Controllers
 
             if (ficheiro == null)
             {
-                _toast.AddErrorToastMessage("Nao foi possivel descarregar essa fotografia.");
+                _toast.AddErrorToastMessage("That photograph could not be downloaded.");
                 return RedirectToAction(nameof(Suggest), new { id, termo });
             }
 
@@ -110,7 +110,7 @@ namespace MyBiome.Controllers
                 _biblioteca.Apagar(anterior!, Subpasta);
             }
 
-            _toast.AddSuccessToastMessage($"Imagem de {categoria.Name} actualizada.");
+            _toast.AddSuccessToastMessage($"Image for {categoria.Name} updated.");
 
             return RedirectToAction(nameof(Suggest), new { id, termo });
         }

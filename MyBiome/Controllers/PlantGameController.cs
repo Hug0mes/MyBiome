@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
@@ -56,7 +56,7 @@ namespace MyBiome.Controllers
 
             if (tentativa.Length != jogo.Answer.Length)
             {
-                return Json(new { error = $"A palavra tem {jogo.Answer.Length} letras." });
+                return Json(new { error = $"The word has {jogo.Answer.Length} letters." });
             }
 
             estado.Guesses.Add(tentativa);

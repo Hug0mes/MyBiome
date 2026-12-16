@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
@@ -101,7 +101,7 @@ namespace MyBiome.Controllers
 
             await _context.SaveChangesAsync();
 
-            _toastNotification.AddSuccessToastMessage("Rega registada");
+            _toastNotification.AddSuccessToastMessage("Watering recorded");
 
             return RedirectToAction(nameof(Index));
         }

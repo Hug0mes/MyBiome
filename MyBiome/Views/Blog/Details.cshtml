@@ -1,11 +1,11 @@
-@model BlogPost
+﻿@model BlogPost
 
 @{
     ViewData["Title"] = Model.Title;
     bool podeEditar = ViewData["PodeEditar"] as bool? ?? false;
 
-    string quando = (Model.PublishedAt ?? Model.CreatedAt).ToLocalTime().ToString("d 'de' MMMM 'de' yyyy",
-        new System.Globalization.CultureInfo("pt-PT"));
+    string quando = (Model.PublishedAt ?? Model.CreatedAt).ToLocalTime().ToString("d MMMM yyyy",
+        new System.Globalization.CultureInfo("en-GB"));
 
     var fotos = Model.Images?.OrderBy(i => i.Ordem).ToList() ?? new List<BlogImage>();
 }
@@ -15,13 +15,13 @@
         <div class="row">
             <div class="col-lg-8 mx-auto">
 
-                <p class="mb-4"><a asp-action="Index">&larr; Novidades</a></p>
+                <p class="mb-4"><a asp-action="Index">&larr; News</a></p>
 
                 <article class="post post-aberto">
 
                     @if (!Model.Published)
                     {
-                        <span class="post-rascunho">Rascunho</span>
+                        <span class="post-rascunho">Draft</span>
                     }
 
                     <p class="post-meta">@quando · @Model.AuthorName</p>
@@ -33,7 +33,7 @@
                         <p class="post-resumo">@Model.Summary</p>
                     }
 
-                    @if (Model.Template == PostTemplate.Artigo && !string.IsNullOrWhiteSpace(Model.CoverImage))
+                    @if (Model.Template == PostTemplate.Article && !string.IsNullOrWhiteSpace(Model.CoverImage))
                     {
                         <div class="post-capa">
                             <img src="~/images/blog/@Model.CoverImage" alt="@Model.Title" />
@@ -72,11 +72,11 @@
                     @if (podeEditar)
                     {
                         <div class="post-dono">
-                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-black">Editar</a>
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-black">Edit</a>
 
                             <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline"
-                                  onsubmit="return confirm('Apagar esta publicacao? Nao da para voltar atras.');">
-                                <button type="submit" class="btn btn-sm btn-outline-black">Apagar</button>
+                                  onsubmit="return confirm('Delete this post? There is no undo.');">
+                                <button type="submit" class="btn btn-sm btn-outline-black">Delete</button>
                             </form>
                         </div>
                     }

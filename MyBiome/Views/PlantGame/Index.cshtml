@@ -1,5 +1,5 @@
-@{
-    ViewData["Title"] = "Planta do dia";
+﻿@{
+    ViewData["Title"] = "Plant of the day";
     int wordLength = ViewBag.WordLength;
     int maxAttempts = ViewBag.MaxAttempts;
     int puzzleNumber = ViewBag.PuzzleNumber;
@@ -60,8 +60,8 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>Planta do dia</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>Planta do dia</strong></p>
+                <h1>Plant of the day</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>Plant of the day</strong></p>
             </div>
         </div>
     </div>
@@ -72,8 +72,8 @@
         <div class="pg-wrap">
 
             <p class="text-center text-muted">
-                Puzzle #@puzzleNumber &middot; @wordLength letras &middot; @maxAttempts tentativas<br />
-                A palavra de hoje sai de uma planta que temos a venda. Verde: letra certa no sitio certo. Amarelo: letra certa no sitio errado.
+                Puzzle #@puzzleNumber &middot; @wordLength letters &middot; @maxAttempts tries<br />
+                Today's word comes from a plant we sell. Green: right letter, right place. Yellow: right letter, wrong place.
             </p>
 
             @Html.AntiForgeryToken()
@@ -256,7 +256,7 @@
 
     function submit() {
         if (current.length !== LENGTH) {
-            say('Faltam letras.');
+            say('Not enough letters.');
             return;
         }
 
@@ -283,7 +283,7 @@
             })
             .catch(function () {
                 busy = false;
-                say('Nao foi possivel enviar a tentativa.');
+                say('Could not send that guess.');
             });
     }
 
@@ -295,21 +295,21 @@
         var html = '';
 
         if (state.solved) {
-            html += '<h4>Acertaste em ' + state.guesses.length +
-                (state.guesses.length === 1 ? ' tentativa!' : ' tentativas!') + '</h4>';
+            html += '<h4>Solved in ' + state.guesses.length +
+                (state.guesses.length === 1 ? ' try!' : ' tries!') + '</h4>';
         } else {
-            html += '<h4>A palavra era <strong>' + state.answer + '</strong></h4>';
+            html += '<h4>The word was <strong>' + state.answer + '</strong></h4>';
         }
 
         if (state.productName) {
-            html += '<p class="mb-2">Hoje veio de: <strong>' + escapeHtml(state.productName) + '</strong></p>';
+            html += '<p class="mb-2">Today it came from: <strong>' + escapeHtml(state.productName) + '</strong></p>';
             if (state.productId) {
-                html += '<a class="btn btn-primary" href="/Products/Details/' + state.productId + '">Ver a planta</a> ';
+                html += '<a class="btn btn-primary" href="/Products/Details/' + state.productId + '">View plant</a> ';
             }
         }
 
-        html += '<button type="button" class="btn btn-outline-success" id="pg-share">Copiar resultado</button>';
-        html += '<p class="text-muted mt-2 mb-0"><small>Volta amanha para uma planta nova.</small></p>';
+        html += '<button type="button" class="btn btn-outline-success" id="pg-share">Copy result</button>';
+        html += '<p class="text-muted mt-2 mb-0"><small>Come back tomorrow for a new plant.</small></p>';
 
         result.innerHTML = html;
         result.style.display = 'block';
@@ -337,7 +337,7 @@
 
     function copyResult() {
         var text = buildShareText();
-        var done = function () { say('Resultado copiado.'); };
+        var done = function () { say('Result copied.'); };
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(done, fallbackCopy);
@@ -352,7 +352,7 @@
             area.style.opacity = '0';
             document.body.appendChild(area);
             area.select();
-            try { document.execCommand('copy'); done(); } catch (e) { say('Copia manualmente.'); }
+            try { document.execCommand('copy'); done(); } catch (e) { say('Copy it manually.'); }
             document.body.removeChild(area);
         }
     }

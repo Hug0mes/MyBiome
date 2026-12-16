@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace MyBiome.Models
 {
@@ -9,13 +9,13 @@ namespace MyBiome.Models
     public enum PostTemplate
     {
         /// <summary>Texto curto, sem imagem. Para um aviso ou uma novidade.</summary>
-        Nota = 1,
+        Note = 1,
 
         /// <summary>Imagem de capa, resumo e texto longo. Para um artigo.</summary>
-        Artigo = 2,
+        Article = 2,
 
         /// <summary>Varias fotografias com legenda. Para mostrar plantas.</summary>
-        Galeria = 3
+        Gallery = 3
     }
 
     public class BlogPost
@@ -23,17 +23,17 @@ namespace MyBiome.Models
         [Key]
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "A publicacao precisa de um titulo")]
-        [StringLength(160, ErrorMessage = "O titulo nao pode passar de 160 caracteres")]
+        [Required(ErrorMessage = "The post needs a title")]
+        [StringLength(160, ErrorMessage = "The title cannot be longer than 160 characters")]
         public string Title { get; set; } = string.Empty;
 
-        public PostTemplate Template { get; set; } = PostTemplate.Nota;
+        public PostTemplate Template { get; set; } = PostTemplate.Note;
 
         /// <summary>Uma linha de abertura. So no Artigo.</summary>
         [StringLength(400)]
         public string? Summary { get; set; }
 
-        [Required(ErrorMessage = "Escreve alguma coisa")]
+        [Required(ErrorMessage = "Write something")]
         public string Body { get; set; } = string.Empty;
 
         /// <summary>Imagem de capa. So no Artigo.</summary>

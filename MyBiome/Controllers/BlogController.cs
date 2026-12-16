@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
@@ -136,18 +136,18 @@ namespace MyBiome.Controllers
             {
                 Title = form.Title.Trim(),
                 Template = form.Template,
-                Summary = form.Template == PostTemplate.Artigo ? form.Summary?.Trim() : null,
+                Summary = form.Template == PostTemplate.Article ? form.Summary?.Trim() : null,
                 Body = form.Body.Trim(),
                 LinkUrl = LinkSeguro(form.LinkUrl),
                 LinkText = string.IsNullOrWhiteSpace(form.LinkText) ? null : form.LinkText.Trim(),
                 AuthorId = UtilizadorActual,
-                AuthorName = User.Identity?.Name ?? "Equipa MyBiome",
+                AuthorName = User.Identity?.Name ?? "The MyBiome team",
                 CreatedAt = DateTime.UtcNow,
                 Published = form.Published,
                 PublishedAt = form.Published ? DateTime.UtcNow : null
             };
 
-            if (form.Template == PostTemplate.Artigo && form.Cover != null)
+            if (form.Template == PostTemplate.Article && form.Cover != null)
             {
                 publicacao.CoverImage = await Guardar(form.Cover);
             }
@@ -155,12 +155,12 @@ namespace MyBiome.Controllers
             _context.BlogPosts.Add(publicacao);
             await _context.SaveChangesAsync();
 
-            if (form.Template == PostTemplate.Galeria)
+            if (form.Template == PostTemplate.Gallery)
             {
                 await GuardarGaleria(publicacao.Id, form, comecarEm: 0);
             }
 
-            _toast.AddSuccessToastMessage(form.Published ? "Publicado." : "Guardado como rascunho.");
+            _toast.AddSuccessToastMessage(form.Published ? "Published." : "Saved as a draft.");
 
             return RedirectToAction(nameof(Details), new { id = publicacao.Id });
         }
@@ -231,7 +231,7 @@ namespace MyBiome.Controllers
             }
 
             publicacao.Title = form.Title.Trim();
-            publicacao.Summary = form.Template == PostTemplate.Artigo ? form.Summary?.Trim() : null;
+            publicacao.Summary = form.Template == PostTemplate.Article ? form.Summary?.Trim() : null;
             publicacao.Body = form.Body.Trim();
             publicacao.LinkUrl = LinkSeguro(form.LinkUrl);
             publicacao.LinkText = string.IsNullOrWhiteSpace(form.LinkText) ? null : form.LinkText.Trim();
@@ -246,7 +246,7 @@ namespace MyBiome.Controllers
 
             publicacao.Published = form.Published;
 
-            if (publicacao.Template == PostTemplate.Artigo)
+            if (publicacao.Template == PostTemplate.Article)
             {
                 if (form.Cover != null)
                 {
@@ -261,7 +261,7 @@ namespace MyBiome.Controllers
                 }
             }
 
-            if (publicacao.Template == PostTemplate.Galeria)
+            if (publicacao.Template == PostTemplate.Gallery)
             {
                 if (form.ApagarFotos is { Count: > 0 })
                 {
@@ -282,7 +282,7 @@ namespace MyBiome.Controllers
 
             await _context.SaveChangesAsync();
 
-            _toast.AddSuccessToastMessage("Publicacao actualizada.");
+            _toast.AddSuccessToastMessage("Post updated.");
 
             return RedirectToAction(nameof(Details), new { id = publicacao.Id });
         }
@@ -316,7 +316,7 @@ namespace MyBiome.Controllers
             _context.BlogPosts.Remove(publicacao);
             await _context.SaveChangesAsync();
 
-            _toast.AddSuccessToastMessage("Publicacao apagada.");
+            _toast.AddSuccessToastMessage("Post deleted.");
 
             return RedirectToAction(nameof(Index));
         }
@@ -325,14 +325,14 @@ namespace MyBiome.Controllers
 
         private void Validar(BlogPostForm form)
         {
-            if (form.Template == PostTemplate.Artigo && string.IsNullOrWhiteSpace(form.Summary))
+            if (form.Template == PostTemplate.Article && string.IsNullOrWhiteSpace(form.Summary))
             {
-                ModelState.AddModelError(nameof(form.Summary), "O artigo precisa de uma linha de abertura");
+                ModelState.AddModelError(nameof(form.Summary), "An article needs an opening line");
             }
 
             if (!string.IsNullOrWhiteSpace(form.LinkUrl) && LinkSeguro(form.LinkUrl) == null)
             {
-                ModelState.AddModelError(nameof(form.LinkUrl), "So aceitamos links http:// ou https://");
+                ModelState.AddModelError(nameof(form.LinkUrl), "Only http:// or https:// links are accepted");
             }
 
             foreach (IFormFile ficheiro in Enumerable.Repeat(form.Cover, 1).Concat(form.Fotos ?? new List<IFormFile>())
@@ -340,12 +340,12 @@ namespace MyBiome.Controllers
             {
                 if (ficheiro.Length > TamanhoMaximo)
                 {
-                    ModelState.AddModelError(string.Empty, $"{ficheiro.FileName} passa dos 6 MB.");
+                    ModelState.AddModelError(string.Empty, $"{ficheiro.FileName} is over 6 MB.");
                 }
 
                 if (!ExtensoesAceites.Contains(Path.GetExtension(ficheiro.FileName).ToLowerInvariant()))
                 {
-                    ModelState.AddModelError(string.Empty, $"{ficheiro.FileName} nao e uma imagem aceite.");
+                    ModelState.AddModelError(string.Empty, $"{ficheiro.FileName} is not an accepted image.");
                 }
             }
         }

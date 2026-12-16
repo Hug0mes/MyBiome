@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
@@ -76,16 +76,16 @@ namespace MyBiome.Controllers
                 if (distancia == 0)
                 {
                     match.Score += ExactMatch;
-                    match.Reasons.Add($"A luz que tem e mesmo a que esta planta quer: {PlantCareText.Describe(planta.Light).ToLowerInvariant()}");
+                    match.Reasons.Add($"The light you have is exactly what this plant wants: {PlantCareText.Describe(planta.Light).ToLowerInvariant()}");
                 }
                 else if (distancia == 1)
                 {
                     match.Score += CloseMatch;
-                    match.Reasons.Add($"Prefere {PlantCareText.Describe(planta.Light).ToLowerInvariant()}, mas adapta-se");
+                    match.Reasons.Add($"Prefers {PlantCareText.Describe(planta.Light).ToLowerInvariant()}, but will adapt");
                 }
                 else
                 {
-                    match.Reasons.Add($"Precisa de {PlantCareText.Describe(planta.Light).ToLowerInvariant()}, bastante diferente do que indicou");
+                    match.Reasons.Add($"Needs {PlantCareText.Describe(planta.Light).ToLowerInvariant()}, quite different from what you said");
                 }
             }
 
@@ -100,21 +100,21 @@ namespace MyBiome.Controllers
                 if (folga >= 0 && folga <= 14)
                 {
                     match.Score += ExactMatch;
-                    match.Reasons.Add($"Aguenta {planta.WateringIntervalDays} dias sem agua, dentro do seu ritmo");
+                    match.Reasons.Add($"Goes {planta.WateringIntervalDays} days without water, which fits your rhythm");
                 }
                 else if (folga < 0 && folga >= -3)
                 {
                     match.Score += CloseMatch;
-                    match.Reasons.Add($"Pede agua de {planta.WateringIntervalDays} em {planta.WateringIntervalDays} dias, um pouco mais vezes do que indicou");
+                    match.Reasons.Add($"Wants water every {planta.WateringIntervalDays} days, a little more often than you said");
                 }
                 else if (folga > 14)
                 {
                     match.Score += CloseMatch;
-                    match.Reasons.Add($"So precisa de agua de {planta.WateringIntervalDays} em {planta.WateringIntervalDays} dias: cuidado para nao regar a mais");
+                    match.Reasons.Add($"Only needs water every {planta.WateringIntervalDays} days: careful not to overwater");
                 }
                 else
                 {
-                    match.Reasons.Add($"Quer agua de {planta.WateringIntervalDays} em {planta.WateringIntervalDays} dias, provavelmente a mais para si");
+                    match.Reasons.Add($"Wants water every {planta.WateringIntervalDays} days, probably more often than suits you");
                 }
             }
 
@@ -130,17 +130,17 @@ namespace MyBiome.Controllers
                 else if ((int)planta.Care - (int)experience.Value == 1)
                 {
                     match.Score += CloseMatch;
-                    match.Reasons.Add($"{PlantCareText.Describe(planta.Care)}: um passo acima do que pediu");
+                    match.Reasons.Add($"{PlantCareText.Describe(planta.Care)}: a step above what you asked for");
                 }
                 else
                 {
-                    match.Reasons.Add($"{PlantCareText.Describe(planta.Care)}: pode ser cedo demais");
+                    match.Reasons.Add($"{PlantCareText.Describe(planta.Care)}: this may be too soon");
                 }
             }
 
             if (planta.PetSafe)
             {
-                match.Reasons.Add("Segura para gatos e caes");
+                match.Reasons.Add("Safe for cats and dogs");
             }
 
             return match;

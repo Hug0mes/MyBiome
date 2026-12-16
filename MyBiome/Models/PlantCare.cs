@@ -1,4 +1,4 @@
-namespace MyBiome.Models
+﻿namespace MyBiome.Models
 {
     /// <summary>
     /// Quanta luz a planta precisa. Os valores sao ordenados de menos para
@@ -22,33 +22,33 @@ namespace MyBiome.Models
     }
 
     /// <summary>
-    /// Textos em portugues para os enums acima, para nao andarem espalhados
-    /// pelas vistas.
+    /// Os textos que o site mostra para os enums acima, num sitio so em vez
+    /// de espalhados pelas vistas.
     /// </summary>
     public static class PlantCareText
     {
         public static string Describe(LightNeed light) => light switch
         {
-            LightNeed.Shade => "Sombra ou pouca luz",
-            LightNeed.Indirect => "Luz indirecta",
-            LightNeed.FullSun => "Sol directo",
-            _ => "Desconhecido"
+            LightNeed.Shade => "Shade or low light",
+            LightNeed.Indirect => "Indirect light",
+            LightNeed.FullSun => "Full sun",
+            _ => "Unknown"
         };
 
         public static string Describe(CareLevel care) => care switch
         {
-            CareLevel.Easy => "Facil de cuidar",
-            CareLevel.Medium => "Cuidados medios",
-            CareLevel.Hard => "Exigente",
-            _ => "Desconhecido"
+            CareLevel.Easy => "Easy to look after",
+            CareLevel.Medium => "Moderate care",
+            CareLevel.Hard => "Demanding",
+            _ => "Unknown"
         };
 
         public static string DescribeWatering(int intervalDays)
         {
-            if (intervalDays <= 4) return "Regar de 3 em 3 dias";
-            if (intervalDays <= 7) return "Regar uma vez por semana";
-            if (intervalDays <= 14) return "Regar de 2 em 2 semanas";
-            return $"Regar de {intervalDays} em {intervalDays} dias";
+            if (intervalDays <= 4) return "Water every three days";
+            if (intervalDays <= 7) return "Water once a week";
+            if (intervalDays <= 14) return "Water every two weeks";
+            return $"Water every {intervalDays} days";
         }
     }
 }

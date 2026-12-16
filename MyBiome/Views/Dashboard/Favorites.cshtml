@@ -1,11 +1,11 @@
-@model List<Products>
+﻿@model List<Products>
 
 @{
-    ViewData["Title"] = "Favoritos";
+    ViewData["Title"] = "Favourites";
 }
 
 <div class="container">
-    <h1 class="text-center my-5">Os meus favoritos</h1>
+    <h1 class="text-center my-5">My favourites</h1>
 
     <div class="row">
         @if (Model.Count > 0)
@@ -23,14 +23,14 @@
                             <p class="card-text">@product.Price.ToString("0.00") &euro;</p>
 
                             <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id"
-                               class="btn btn-primary btn-sm">Ver a planta</a>
+                               class="btn btn-primary btn-sm">View plant</a>
 
                             @* Era um link para uma pagina de confirmacao em GET.
                                Agora sai daqui mesmo, sem recarregar. *@
                             <form asp-controller="Favorites" asp-action="Remove" method="post"
                                   class="d-inline" data-ajax="fav">
                                 <input type="hidden" name="id" value="@product.Id" />
-                                <button type="submit" class="btn btn-outline-secondary btn-sm">Tirar</button>
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">Remove</button>
                             </form>
                         </div>
                     </div>
@@ -40,8 +40,8 @@
         else
         {
             <div class="col-12 text-center">
-                <p class="text-muted">Ainda nao guardaste nenhuma planta.</p>
-                <a href="@Url.Action("ListProducts", "Products")" class="btn btn-black btn-sm">Ver as plantas</a>
+                <p class="text-muted">You have not saved any plants yet.</p>
+                <a href="@Url.Action("ListProducts", "Products")" class="btn btn-black btn-sm">Browse the plants</a>
             </div>
         }
     </div>

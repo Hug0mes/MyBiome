@@ -319,7 +319,7 @@ namespace MyBiome.Controllers
 
                 if (await SaveProduct(viewModel))
                 {
-                    _toastNotification.AddSuccessToastMessage($"Produto {viewModel.Products.Name} gravado");
+                    _toastNotification.AddSuccessToastMessage($"Product {viewModel.Products.Name} saved");
                     return RedirectToAction("Index");
                 }
 

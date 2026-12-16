@@ -1,5 +1,5 @@
-@{
-    ViewData["Title"] = "Escrever";
+﻿@{
+    ViewData["Title"] = "Write";
 }
 
 <div class="untree_co-section">
@@ -7,33 +7,33 @@
         <div class="row">
             <div class="col-lg-9 mx-auto">
 
-                <p class="mb-4"><a asp-action="Index">&larr; Novidades</a></p>
+                <p class="mb-4"><a asp-action="Index">&larr; News</a></p>
 
-                <h1 class="h3 mb-2">O que vais escrever?</h1>
-                <p class="text-muted mb-5">Tres modelos. Cada um pede so o que precisa.</p>
+                <h1 class="h3 mb-2">What are you writing?</h1>
+                <p class="text-muted mb-5">Three templates. Each asks only for what it needs.</p>
 
                 <div class="row">
                     <div class="col-md-4 mb-4">
-                        <a class="modelo" asp-action="Create" asp-route-template="@PostTemplate.Nota">
+                        <a class="modelo" asp-action="Create" asp-route-template="@PostTemplate.Note">
                             <span class="modelo-desenho nota"></span>
-                            <h3>Nota</h3>
-                            <p>Texto curto, sem imagem. Para uma novidade ou um aviso rapido.</p>
+                            <h3>Note</h3>
+                            <p>Short text, no picture. For a quick piece of news or a notice.</p>
                         </a>
                     </div>
 
                     <div class="col-md-4 mb-4">
-                        <a class="modelo" asp-action="Create" asp-route-template="@PostTemplate.Artigo">
+                        <a class="modelo" asp-action="Create" asp-route-template="@PostTemplate.Article">
                             <span class="modelo-desenho artigo"></span>
-                            <h3>Artigo</h3>
-                            <p>Capa, linha de abertura e texto longo. Para um guia de cuidados.</p>
+                            <h3>Article</h3>
+                            <p>Cover, opening line and long text. For a care guide.</p>
                         </a>
                     </div>
 
                     <div class="col-md-4 mb-4">
-                        <a class="modelo" asp-action="Create" asp-route-template="@PostTemplate.Galeria">
+                        <a class="modelo" asp-action="Create" asp-route-template="@PostTemplate.Gallery">
                             <span class="modelo-desenho galeria"></span>
-                            <h3>Galeria</h3>
-                            <p>Varias fotografias com legenda. Para mostrar plantas que chegaram.</p>
+                            <h3>Gallery</h3>
+                            <p>Several photographs with captions. For showing plants that have arrived.</p>
                         </a>
                     </div>
                 </div>

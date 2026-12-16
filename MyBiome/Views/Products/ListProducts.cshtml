@@ -44,7 +44,7 @@
                 <div class="col-lg-5">
                     <div class="input-group mb-3">
                         <input type="text" id="pl-search" name="searchString" class="form-control custom-input"
-                               placeholder="Procurar planta, categoria ou preco" value="@termoActual"
+                               placeholder="Search by plant, category or price" value="@termoActual"
                                autocomplete="off" />
                         <div class="input-group-append">
                             <button class="btn btn-outline-secondary" id="pl-submit" type="submit">Procurar</button>
@@ -56,11 +56,11 @@
                     <div class="d-flex sort align-items-center justify-content-lg-end">
                         <strong class="mr-3">Sort by:</strong>
                         <select name="sortOption" id="pl-sort" class="form-control" style="width:auto;">
-                            <option value="1" selected="@(ordemActual == 1)">Mais recentes</option>
-                            <option value="2" selected="@(ordemActual == 2)">Preco: crescente</option>
-                            <option value="3" selected="@(ordemActual == 3)">Preco: decrescente</option>
-                            <option value="4" selected="@(ordemActual == 4)">Nome: A-Z</option>
-                            <option value="5" selected="@(ordemActual == 5)">Nome: Z-A</option>
+                            <option value="1" selected="@(ordemActual == 1)">Newest</option>
+                            <option value="2" selected="@(ordemActual == 2)">Price: low to high</option>
+                            <option value="3" selected="@(ordemActual == 3)">Price: high to low</option>
+                            <option value="4" selected="@(ordemActual == 4)">Name: A-Z</option>
+                            <option value="5" selected="@(ordemActual == 5)">Name: Z-A</option>
                         </select>
                     </div>
                 </div>
@@ -73,7 +73,7 @@
                 <ul class="list-unstyled categories pl-categories" id="pl-category-list">
                     <li>
                         <a href="@Url.Action("ListProducts", "Products", new { searchString = termoActual, sortOption = ordemActual })"
-                           data-category="" class="@(categoriaActual == null ? "active" : "")">Todas as categorias</a>
+                           data-category="" class="@(categoriaActual == null ? "active" : "")">All categories</a>
                     </li>
 
                     @if (Model.Categories != null && Model.Categories.Any())
@@ -95,13 +95,13 @@
                 @if (subcategoriaActual != null)
                 {
                     <p class="mt-3 mb-0 small">
-                        <strong>@(nomeDaSubcategoria ?? "Subcategoria")</strong><br />
-                        <a href="@Url.Action("ListProducts", "Products", new { categoryId = categoriaActual, searchString = termoActual, sortOption = ordemActual })">ver a categoria toda</a>
+                        <strong>@(nomeDaSubcategoria ?? "Subcategory")</strong><br />
+                        <a href="@Url.Action("ListProducts", "Products", new { categoryId = categoriaActual, searchString = termoActual, sortOption = ordemActual })">see the whole category</a>
                     </p>
                 }
 
                 @{ int quantosHa = Model.ProductsList?.Count ?? 0; }
-                <p class="pl-count mt-3" id="pl-count">@quantosHa @(quantosHa == 1 ? "produto" : "produtos")</p>
+                <p class="pl-count mt-3" id="pl-count">@quantosHa @(quantosHa == 1 ? "product" : "products")</p>
             </div>
 
             <div class="col-md-9">
@@ -258,7 +258,7 @@
 
                 var wrapper = grid.querySelector('[data-count]');
                 var n = wrapper ? parseInt(wrapper.getAttribute('data-count'), 10) : 0;
-                count.textContent = n + (n === 1 ? ' produto' : ' produtos');
+                count.textContent = n + (n === 1 ? ' product' : ' products');
 
                 if (push !== false) {
                     var url = p.toString() ? ('?' + p.toString()) : location.pathname;

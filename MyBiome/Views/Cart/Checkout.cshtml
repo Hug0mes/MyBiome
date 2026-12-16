@@ -9,11 +9,11 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>Finalizar compra</h1>
+                <h1>Checkout</h1>
                 <p class="mb-4">
                     <a asp-controller="Home" asp-action="Index">Home</a> /
                     <a asp-controller="Cart" asp-action="Index">Carrinho</a> /
-                    <strong>Finalizar compra</strong>
+                    <strong>Checkout</strong>
                 </p>
             </div>
         </div>
@@ -33,33 +33,33 @@
 
             <div class="row">
                 <div class="col-md-6 mb-5 mb-md-0">
-                    <h2 class="h3 mb-3 text-black">Dados de facturacao</h2>
+                    <h2 class="h3 mb-3 text-black">Billing details</h2>
                     <div class="p-3 p-lg-5 border">
 
                         <div class="form-group">
-                            <label asp-for="Orders.Country" class="text-black">Pais <span class="text-danger">*</span></label>
+                            <label asp-for="Orders.Country" class="text-black">Country <span class="text-danger">*</span></label>
                             <select asp-for="Orders.Country" class="form-control">
-                                <option value="">Escolhe um pais</option>
+                                <option value="">Choose a country</option>
                                 <option value="Portugal">Portugal</option>
-                                <option value="Spain">Espanha</option>
-                                <option value="France">Franca</option>
-                                <option value="Italy">Italia</option>
-                                <option value="Germany">Alemanha</option>
+                                <option value="Spain">Spain</option>
+                                <option value="France">France</option>
+                                <option value="Italy">Italy</option>
+                                <option value="Germany">Germany</option>
                                 <option value="United Kingdom">Reino Unido</option>
-                                <option value="Belgium">Belgica</option>
-                                <option value="Switzerland">Suica</option>
+                                <option value="Belgium">Belgium</option>
+                                <option value="Switzerland">Switzerland</option>
                             </select>
                             <span asp-validation-for="Orders.Country" class="text-danger"></span>
                         </div>
 
                         <div class="form-group row">
                             <div class="col-md-6">
-                                <label asp-for="Orders.FirstName" class="text-black">Nome <span class="text-danger">*</span></label>
+                                <label asp-for="Orders.FirstName" class="text-black">First name <span class="text-danger">*</span></label>
                                 <input type="text" asp-for="Orders.FirstName" class="form-control" autocomplete="given-name">
                                 <span asp-validation-for="Orders.FirstName" class="text-danger"></span>
                             </div>
                             <div class="col-md-6">
-                                <label asp-for="Orders.LastName" class="text-black">Apelido <span class="text-danger">*</span></label>
+                                <label asp-for="Orders.LastName" class="text-black">Last name <span class="text-danger">*</span></label>
                                 <input type="text" asp-for="Orders.LastName" class="form-control" autocomplete="family-name">
                                 <span asp-validation-for="Orders.LastName" class="text-danger"></span>
                             </div>
@@ -67,7 +67,7 @@
 
                         <div class="form-group row">
                             <div class="col-md-12">
-                                <label asp-for="Orders.Adress" class="text-black">Morada <span class="text-danger">*</span></label>
+                                <label asp-for="Orders.Adress" class="text-black">Address <span class="text-danger">*</span></label>
                                 <input type="text" asp-for="Orders.Adress" class="form-control" placeholder="Rua e numero" autocomplete="street-address">
                                 <span asp-validation-for="Orders.Adress" class="text-danger"></span>
                             </div>
@@ -80,7 +80,7 @@
                                 <span asp-validation-for="Orders.State" class="text-danger"></span>
                             </div>
                             <div class="col-md-6">
-                                <label asp-for="Orders.PostalCode" class="text-black">Codigo postal <span class="text-danger">*</span></label>
+                                <label asp-for="Orders.PostalCode" class="text-black">Postcode <span class="text-danger">*</span></label>
                                 <input asp-for="Orders.PostalCode" class="form-control" type="number">
                                 <span asp-validation-for="Orders.PostalCode" class="text-danger"></span>
                             </div>
@@ -93,16 +93,16 @@
                                 <span asp-validation-for="Orders.EmailAddress" class="text-danger"></span>
                             </div>
                             <div class="col-md-6">
-                                <label asp-for="Orders.Phone" class="text-black">Telefone <span class="text-danger">*</span></label>
+                                <label asp-for="Orders.Phone" class="text-black">Phone <span class="text-danger">*</span></label>
                                 <input type="tel" asp-for="Orders.Phone" class="form-control" autocomplete="tel">
                                 <span asp-validation-for="Orders.Phone" class="text-danger"></span>
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label asp-for="Orders.OrderNotes" class="text-black">Notas da encomenda</label>
+                            <label asp-for="Orders.OrderNotes" class="text-black">Order notes</label>
                             <textarea asp-for="Orders.OrderNotes" cols="30" rows="5" class="form-control"
-                                      placeholder="Opcional: por exemplo, onde deixar a encomenda"></textarea>
+                                      placeholder="Optional: for example, where to leave the parcel"></textarea>
                             <span asp-validation-for="Orders.OrderNotes" class="text-danger"></span>
                         </div>
 
@@ -112,12 +112,12 @@
                 <div class="col-md-6">
                     <div class="row mb-5">
                         <div class="col-md-12">
-                            <h2 class="h3 mb-3 text-black">A tua encomenda</h2>
+                            <h2 class="h3 mb-3 text-black">Your order</h2>
                             <div class="p-3 p-lg-5 border">
                                 <table class="table site-block-order-table mb-5">
                                     <thead>
                                         <tr>
-                                            <th>Produto</th>
+                                            <th>Product</th>
                                             <th>Total</th>
                                         </tr>
                                     </thead>
@@ -144,11 +144,11 @@
                                        fora. Enquanto nao houver um sistema de pagamentos a
                                        serio, a encomenda fica registada e o pagamento e
                                        combinado depois. *@
-                                    O pagamento e combinado depois de confirmarmos a encomenda.
-                                    Nao pedimos dados de cartao neste site.
+                                    Payment is arranged after we confirm the order.
+                                    We do not ask for card details on this site.
                                 </p>
 
-                                <button class="btn btn-black btn-lg py-3 btn-block" type="submit">Confirmar encomenda</button>
+                                <button class="btn btn-black btn-lg py-3 btn-block" type="submit">Place order</button>
                             </div>
                         </div>
                     </div>

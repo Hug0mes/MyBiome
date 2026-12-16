@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -39,7 +39,10 @@ namespace MyBiome.Controllers
                 .Select(f => f.Products!)
                 .ToListAsync();
 
-            return View(favoritos);
+            // A vista fica na pasta do Dashboard, que e por onde se chega a
+            // ela no menu. A que estava em Views/Favorites era uma maqueta
+            // com produtos escritos a mao e nunca mostrou nada de verdade.
+            return View("~/Views/Dashboard/Favorites.cshtml", favoritos);
         }
 
         /// <summary>
@@ -60,7 +63,7 @@ namespace MyBiome.Controllers
 
             if (!existe)
             {
-                return Responder(false, 0, "erro", "Esse produto ja nao existe.", id, returnUrl);
+                return Responder(false, 0, "erro", "That product no longer exists.", id, returnUrl);
             }
 
             List<Favorites> linhas = await _context.Favorites
@@ -76,13 +79,13 @@ namespace MyBiome.Controllers
                 // antiga, saem todos de uma vez.
                 _context.Favorites.RemoveRange(linhas);
                 ficouFavorito = false;
-                mensagem = "Tirado dos favoritos.";
+                mensagem = "Removed from favourites.";
             }
             else
             {
                 _context.Favorites.Add(new Favorites { CostumerId = userId, ProductId = id });
                 ficouFavorito = true;
-                mensagem = "Guardado nos favoritos.";
+                mensagem = "Saved to favourites.";
             }
 
             await _context.SaveChangesAsync();
@@ -110,7 +113,7 @@ namespace MyBiome.Controllers
 
             int total = await _context.Favorites.CountAsync(f => f.CostumerId == userId);
 
-            return Responder(false, total, "ok", "Tirado dos favoritos.", id, returnUrl);
+            return Responder(false, total, "ok", "Removed from favourites.", id, returnUrl);
         }
 
         private IActionResult Responder(

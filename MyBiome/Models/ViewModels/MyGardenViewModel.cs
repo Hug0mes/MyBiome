@@ -1,4 +1,4 @@
-namespace MyBiome.Models.ViewModels
+﻿namespace MyBiome.Models.ViewModels
 {
     /// <summary>
     /// As plantas que o cliente comprou, com o estado de rega de cada uma.
@@ -46,10 +46,10 @@ namespace MyBiome.Models.ViewModels
             {
                 int dias = DaysUntilWatering;
 
-                if (dias < 0) return $"Atrasada {Math.Abs(dias)} {(Math.Abs(dias) == 1 ? "dia" : "dias")}";
-                if (dias == 0) return "Regar hoje";
-                if (dias == 1) return "Regar amanha";
-                return $"Regar daqui a {dias} dias";
+                if (dias < 0) return $"{Math.Abs(dias)} {(Math.Abs(dias) == 1 ? "day" : "days")} overdue";
+                if (dias == 0) return "Water today";
+                if (dias == 1) return "Water tomorrow";
+                return $"Water in {dias} days";
             }
         }
     }

@@ -97,13 +97,13 @@ namespace MyBiome.Controllers
                 if (avisar && removeu)
                 {
                     _toastNotification.AddWarningToastMessage(
-                        "Tiramos do carrinho produtos que deixaram de estar disponiveis.");
+                        "We removed products from your cart that are no longer available.");
                 }
 
                 if (avisar && reduziu)
                 {
                     _toastNotification.AddWarningToastMessage(
-                        "Ajustamos quantidades ao stock disponivel.");
+                        "We adjusted quantities to the stock available.");
                 }
             }
 
@@ -209,12 +209,12 @@ namespace MyBiome.Controllers
             // Sem esta verificacao, um id inexistente dava erro 500.
             if (produto == null)
             {
-                return Responder(carrinho, returnUrl, "erro", "Esse produto ja nao esta a venda.");
+                return Responder(carrinho, returnUrl, "erro", "That product is no longer for sale.");
             }
 
             if (produto.Stock <= 0)
             {
-                return Responder(carrinho, returnUrl, "aviso", $"{produto.Name} esta esgotado.");
+                return Responder(carrinho, returnUrl, "aviso", $"{produto.Name} is out of stock.");
             }
 
             CartItem? linha = carrinho.FirstOrDefault(c => c.ProductId == id);
@@ -224,7 +224,7 @@ namespace MyBiome.Controllers
             if (linha == null)
             {
                 carrinho.Add(new CartItem(produto));
-                mensagem = $"{produto.Name} foi para o carrinho.";
+                mensagem = $"{produto.Name} added to the cart.";
             }
             else if (linha.Quantity >= produto.Stock)
             {
@@ -232,13 +232,13 @@ namespace MyBiome.Controllers
                 // carrinho, que mostrava um alerta e adicionava na mesma.
                 linha.Actualizar(produto);
                 tipo = "aviso";
-                mensagem = $"So temos {produto.Stock} unidades de {produto.Name}.";
+                mensagem = $"We only have {produto.Stock} of {produto.Name}.";
             }
             else
             {
                 linha.Actualizar(produto);
                 linha.Quantity += 1;
-                mensagem = $"{produto.Name}: {linha.Quantity} unidades.";
+                mensagem = $"{produto.Name}: {linha.Quantity} in the cart.";
             }
 
             GravarCarrinho(carrinho);
@@ -268,7 +268,7 @@ namespace MyBiome.Controllers
             else
             {
                 carrinho.Remove(linha);
-                mensagem = $"{linha.ProductName} saiu do carrinho.";
+                mensagem = $"{linha.ProductName} removed from the cart.";
             }
 
             GravarCarrinho(carrinho);
@@ -297,7 +297,7 @@ namespace MyBiome.Controllers
             {
                 carrinho.Remove(linha);
                 GravarCarrinho(carrinho);
-                return Responder(carrinho, null, "ok", $"{linha.ProductName} saiu do carrinho.", id);
+                return Responder(carrinho, null, "ok", $"{linha.ProductName} removed from the cart.", id);
             }
 
             Products? produto = await _context.Products
@@ -307,7 +307,7 @@ namespace MyBiome.Controllers
             {
                 carrinho.Remove(linha);
                 GravarCarrinho(carrinho);
-                return Responder(carrinho, null, "erro", "Esse produto ja nao esta a venda.", id);
+                return Responder(carrinho, null, "erro", "That product is no longer for sale.", id);
             }
 
             linha.Actualizar(produto);
@@ -318,7 +318,7 @@ namespace MyBiome.Controllers
             if (quantity > produto.Stock)
             {
                 return Responder(carrinho, null, "aviso",
-                    $"So temos {produto.Stock} unidades de {produto.Name}.", id);
+                    $"We only have {produto.Stock} of {produto.Name}.", id);
             }
 
             return Responder(carrinho, null, "ok", null, id);
@@ -339,7 +339,7 @@ namespace MyBiome.Controllers
             carrinho.Remove(linha);
             GravarCarrinho(carrinho);
 
-            return Responder(carrinho, null, "ok", $"{linha.ProductName} saiu do carrinho.", id);
+            return Responder(carrinho, null, "ok", $"{linha.ProductName} removed from the cart.", id);
         }
 
         [HttpPost]
@@ -348,7 +348,7 @@ namespace MyBiome.Controllers
         {
             HttpContext.Session.Remove(ChaveCarrinho);
 
-            return Responder(new List<CartItem>(), null, "ok", "Carrinho esvaziado.");
+            return Responder(new List<CartItem>(), null, "ok", "Cart emptied.");
         }
 
         // ------------------------------------------------------------------
@@ -364,7 +364,7 @@ namespace MyBiome.Controllers
             // encomenda de zero euros sem uma unica linha.
             if (carrinho.Count == 0)
             {
-                _toastNotification.AddWarningToastMessage("O carrinho esta vazio.");
+                _toastNotification.AddWarningToastMessage("Your cart is empty.");
                 return RedirectToAction(nameof(Index));
             }
 
@@ -385,7 +385,7 @@ namespace MyBiome.Controllers
 
             if (carrinho.Count == 0)
             {
-                _toastNotification.AddWarningToastMessage("O carrinho esta vazio.");
+                _toastNotification.AddWarningToastMessage("Your cart is empty.");
                 return RedirectToAction(nameof(Index));
             }
 

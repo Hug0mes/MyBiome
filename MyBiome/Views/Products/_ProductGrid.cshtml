@@ -16,7 +16,7 @@
     @if (!Model.Any())
     {
         <div class="col-12">
-            <p>Nao encontramos nenhuma planta com esses criterios.</p>
+            <p>No plants match those filters.</p>
         </div>
     }
 
@@ -31,8 +31,8 @@
                         <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline" data-ajax="cart">
                             <input type="hidden" name="id" value="@products.Id" />
                             <input type="hidden" name="returnUrl" value="@returnUrl" />
-                            <button type="submit" class="btn p-0 border-0 bg-transparent" title="Adicionar ao carrinho">
-                                <img style="width: 19px; height: 19px; opacity:0.8; box-shadow: 2px 2px 1px 1px rgba(255, 255, 255, 0.5);" src="~/images/icons/cart.png" alt="Adicionar ao carrinho" />
+                            <button type="submit" class="btn p-0 border-0 bg-transparent" title="Add to cart">
+                                <img style="width: 19px; height: 19px; opacity:0.8; box-shadow: 2px 2px 1px 1px rgba(255, 255, 255, 0.5);" src="~/images/icons/cart.png" alt="Add to cart" />
                             </button>
                         </form>
                         @* Era um link GET, que gravava na base ao ser seguido por
@@ -41,12 +41,12 @@
                               data-ajax="fav" data-favorito="@(favoritos.Contains(products.Id) ? "sim" : "nao")">
                             <input type="hidden" name="id" value="@products.Id" />
                             <input type="hidden" name="returnUrl" value="@returnUrl" />
-                            <button type="submit" class="btn p-0 border-0 bg-transparent" title="Favoritos">
+                            <button type="submit" class="btn p-0 border-0 bg-transparent" title="Favourites">
                                 <img style="width: 19px; height: 19px;" data-fav-icon
                                      data-vazio="@Url.Content("~/images/icons/empty_heart.png")"
                                      data-cheio="@Url.Content("~/images/icons/filled_heart.png")"
                                      src="@Url.Content(favoritos.Contains(products.Id) ? "~/images/icons/filled_heart.png" : "~/images/icons/empty_heart.png")"
-                                     alt="Favoritos" />
+                                     alt="Favourites" />
                             </button>
                         </form>
                     </div>
