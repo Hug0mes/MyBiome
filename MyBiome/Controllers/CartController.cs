@@ -5,6 +5,7 @@ using MyBiome.Infrastructure;
 using MyBiome.Models;
 using MyBiome.Models.ViewModels;
 using NToastNotify;
+using System.Globalization;
 using System.Security.Claims;
 
 namespace MyBiome.Controllers
@@ -128,6 +129,63 @@ namespace MyBiome.Controllers
         // Carrinho
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Os botoes da loja e do carrinho mandam o pedido por fetch e
+        /// esperam JSON de volta, para a pagina nao recarregar. Sem
+        /// JavaScript o mesmo formulario chega aqui na mesma e leva
+        /// redireccionamento, como sempre levou. As regras sao as mesmas nos
+        /// dois casos; so muda a resposta.
+        /// </summary>
+        private bool PedeJson => Pedidos.PedeJson(Request);
+
+        private static string Moeda(decimal valor) =>
+            valor.ToString("0.00", CultureInfo.InvariantCulture) + " \u20AC";
+
+        /// <param name="produtoId">
+        /// A linha que mexeu, para a pagina saber qual actualizar. Null
+        /// quando a resposta e sobre o carrinho todo.
+        /// </param>
+        private IActionResult Responder(
+            List<CartItem> carrinho,
+            string? returnUrl,
+            string tipo,
+            string? mensagem,
+            int? produtoId = null)
+        {
+            if (!PedeJson)
+            {
+                if (mensagem != null)
+                {
+                    switch (tipo)
+                    {
+                        case "erro": _toastNotification.AddErrorToastMessage(mensagem); break;
+                        case "aviso": _toastNotification.AddWarningToastMessage(mensagem); break;
+                        default: _toastNotification.AddSuccessToastMessage(mensagem); break;
+                    }
+                }
+
+                return VoltarPara(returnUrl);
+            }
+
+            CartItem? linha = produtoId == null
+                ? null
+                : carrinho.FirstOrDefault(c => c.ProductId == produtoId);
+
+            return Json(new
+            {
+                tipo,
+                mensagem,
+                contagem = carrinho.Sum(c => c.Quantity),
+                total = Moeda(carrinho.Sum(c => c.Total)),
+                vazio = carrinho.Count == 0,
+                produtoId,
+                removida = produtoId != null && linha == null,
+                quantidade = linha?.Quantity ?? 0,
+                stock = linha?.Stock ?? 0,
+                linhaTotal = linha == null ? null : Moeda(linha.Total)
+            });
+        }
+
         public async Task<IActionResult> Index()
         {
             List<CartItem> carrinho = await SincronizarCarrinho(LerCarrinho());
@@ -143,48 +201,49 @@ namespace MyBiome.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(int id, string? returnUrl = null)
         {
+            List<CartItem> carrinho = LerCarrinho();
+
             Products? produto = await _context.Products
                 .FirstOrDefaultAsync(p => p.Id == id && p.Status == "Active");
 
             // Sem esta verificacao, um id inexistente dava erro 500.
             if (produto == null)
             {
-                _toastNotification.AddErrorToastMessage("Esse produto ja nao esta a venda.");
-                return VoltarPara(returnUrl);
+                return Responder(carrinho, returnUrl, "erro", "Esse produto ja nao esta a venda.");
             }
 
             if (produto.Stock <= 0)
             {
-                _toastNotification.AddWarningToastMessage($"{produto.Name} esta esgotado.");
-                return VoltarPara(returnUrl);
+                return Responder(carrinho, returnUrl, "aviso", $"{produto.Name} esta esgotado.");
             }
 
-            List<CartItem> carrinho = LerCarrinho();
             CartItem? linha = carrinho.FirstOrDefault(c => c.ProductId == id);
+            string mensagem;
+            string tipo = "ok";
 
             if (linha == null)
             {
                 carrinho.Add(new CartItem(produto));
-                _toastNotification.AddSuccessToastMessage($"{produto.Name} foi para o carrinho.");
+                mensagem = $"{produto.Name} foi para o carrinho.";
             }
             else if (linha.Quantity >= produto.Stock)
             {
                 // O limite de stock existia so no JavaScript da pagina do
                 // carrinho, que mostrava um alerta e adicionava na mesma.
                 linha.Actualizar(produto);
-                _toastNotification.AddWarningToastMessage(
-                    $"So temos {produto.Stock} unidades de {produto.Name}.");
+                tipo = "aviso";
+                mensagem = $"So temos {produto.Stock} unidades de {produto.Name}.";
             }
             else
             {
                 linha.Actualizar(produto);
                 linha.Quantity += 1;
-                _toastNotification.AddSuccessToastMessage($"{produto.Name}: {linha.Quantity} unidades.");
+                mensagem = $"{produto.Name}: {linha.Quantity} unidades.";
             }
 
             GravarCarrinho(carrinho);
 
-            return VoltarPara(returnUrl);
+            return Responder(carrinho, returnUrl, tipo, mensagem, id);
         }
 
         [HttpPost]
@@ -197,8 +256,10 @@ namespace MyBiome.Controllers
             // Antes, um carrinho vazio ou um id que nao esta la dava erro 500.
             if (linha == null)
             {
-                return RedirectToAction(nameof(Index));
+                return Responder(carrinho, null, "aviso", null, id);
             }
+
+            string? mensagem = null;
 
             if (linha.Quantity > 1)
             {
@@ -207,12 +268,12 @@ namespace MyBiome.Controllers
             else
             {
                 carrinho.Remove(linha);
-                _toastNotification.AddSuccessToastMessage($"{linha.ProductName} saiu do carrinho.");
+                mensagem = $"{linha.ProductName} saiu do carrinho.";
             }
 
             GravarCarrinho(carrinho);
 
-            return RedirectToAction(nameof(Index));
+            return Responder(carrinho, null, "ok", mensagem, id);
         }
 
         /// <summary>
@@ -229,15 +290,14 @@ namespace MyBiome.Controllers
 
             if (linha == null)
             {
-                return RedirectToAction(nameof(Index));
+                return Responder(carrinho, null, "aviso", null, id);
             }
 
             if (quantity < 1)
             {
                 carrinho.Remove(linha);
-                _toastNotification.AddSuccessToastMessage($"{linha.ProductName} saiu do carrinho.");
                 GravarCarrinho(carrinho);
-                return RedirectToAction(nameof(Index));
+                return Responder(carrinho, null, "ok", $"{linha.ProductName} saiu do carrinho.", id);
             }
 
             Products? produto = await _context.Products
@@ -247,21 +307,21 @@ namespace MyBiome.Controllers
             {
                 carrinho.Remove(linha);
                 GravarCarrinho(carrinho);
-                return RedirectToAction(nameof(Index));
+                return Responder(carrinho, null, "erro", "Esse produto ja nao esta a venda.", id);
             }
 
             linha.Actualizar(produto);
             linha.Quantity = Math.Min(quantity, produto.Stock);
 
-            if (quantity > produto.Stock)
-            {
-                _toastNotification.AddWarningToastMessage(
-                    $"So temos {produto.Stock} unidades de {produto.Name}.");
-            }
-
             GravarCarrinho(carrinho);
 
-            return RedirectToAction(nameof(Index));
+            if (quantity > produto.Stock)
+            {
+                return Responder(carrinho, null, "aviso",
+                    $"So temos {produto.Stock} unidades de {produto.Name}.", id);
+            }
+
+            return Responder(carrinho, null, "ok", null, id);
         }
 
         [HttpPost]
@@ -273,15 +333,13 @@ namespace MyBiome.Controllers
 
             if (linha == null)
             {
-                return RedirectToAction(nameof(Index));
+                return Responder(carrinho, null, "aviso", null, id);
             }
 
             carrinho.Remove(linha);
             GravarCarrinho(carrinho);
 
-            _toastNotification.AddSuccessToastMessage($"{linha.ProductName} saiu do carrinho.");
-
-            return RedirectToAction(nameof(Index));
+            return Responder(carrinho, null, "ok", $"{linha.ProductName} saiu do carrinho.", id);
         }
 
         [HttpPost]
@@ -290,9 +348,7 @@ namespace MyBiome.Controllers
         {
             HttpContext.Session.Remove(ChaveCarrinho);
 
-            _toastNotification.AddSuccessToastMessage("Carrinho esvaziado.");
-
-            return RedirectToAction(nameof(Index));
+            return Responder(new List<CartItem>(), null, "ok", "Carrinho esvaziado.");
         }
 
         // ------------------------------------------------------------------

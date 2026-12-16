@@ -34,9 +34,10 @@
                 @Html.DisplayFor(modelItem => item.Name)
             </td>
                     <td>
-                        <img src=@ImageHelper.GetImageLink(@item.Image, "categories") class="rounded" height="80" width="80" asp-append-version="true" />
+                        <img src="@ImageHelper.GetImageLink(item.Image, "categories", item.Name)" class="rounded" asp-append-version="true" style="width: 120px; height: 90px; object-fit: cover; background: #f2f2f0;" alt="@item.Name" />
                     </td>
             <td>
+                <a asp-controller="CategoryPhotos" asp-action="Suggest" asp-route-id="@item.Id">Fotos</a> |
                 <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
                 <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
                 <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>

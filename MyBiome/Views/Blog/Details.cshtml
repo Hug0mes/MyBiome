@@ -1,0 +1,89 @@
+@model BlogPost
+
+@{
+    ViewData["Title"] = Model.Title;
+    bool podeEditar = ViewData["PodeEditar"] as bool? ?? false;
+
+    string quando = (Model.PublishedAt ?? Model.CreatedAt).ToLocalTime().ToString("d 'de' MMMM 'de' yyyy",
+        new System.Globalization.CultureInfo("pt-PT"));
+
+    var fotos = Model.Images?.OrderBy(i => i.Ordem).ToList() ?? new List<BlogImage>();
+}
+
+<div class="untree_co-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+
+                <p class="mb-4"><a asp-action="Index">&larr; Novidades</a></p>
+
+                <article class="post post-aberto">
+
+                    @if (!Model.Published)
+                    {
+                        <span class="post-rascunho">Rascunho</span>
+                    }
+
+                    <p class="post-meta">@quando · @Model.AuthorName</p>
+
+                    <h1 class="post-titulo">@Model.Title</h1>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Summary))
+                    {
+                        <p class="post-resumo">@Model.Summary</p>
+                    }
+
+                    @if (Model.Template == PostTemplate.Artigo && !string.IsNullOrWhiteSpace(Model.CoverImage))
+                    {
+                        <div class="post-capa">
+                            <img src="~/images/blog/@Model.CoverImage" alt="@Model.Title" />
+                        </div>
+                    }
+
+                    <div class="post-corpo"><partial name="_Corpo" model="@Model.Body" /></div>
+
+                    @if (fotos.Count > 0)
+                    {
+                        <div class="post-galeria aberta">
+                            @foreach (var foto in fotos)
+                            {
+                                <figure>
+                                    <img src="~/images/blog/@foto.FileName" alt="@foto.Caption" loading="lazy" />
+                                    @if (!string.IsNullOrWhiteSpace(foto.Caption))
+                                    {
+                                        <figcaption>@foto.Caption</figcaption>
+                                    }
+                                </figure>
+                            }
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.LinkUrl))
+                    {
+                        @* rel="noopener" porque o link vai para fora da casa. *@
+                        <p class="post-link">
+                            <a href="@Model.LinkUrl" target="_blank" rel="noopener noreferrer nofollow">
+                                @(string.IsNullOrWhiteSpace(Model.LinkText) ? Model.LinkUrl : Model.LinkText)
+                                <span class="seta">&rarr;</span>
+                            </a>
+                        </p>
+                    }
+
+                    @if (podeEditar)
+                    {
+                        <div class="post-dono">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-black">Editar</a>
+
+                            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Apagar esta publicacao? Nao da para voltar atras.');">
+                                <button type="submit" class="btn btn-sm btn-outline-black">Apagar</button>
+                            </form>
+                        </div>
+                    }
+
+                </article>
+
+            </div>
+        </div>
+    </div>
+</div>

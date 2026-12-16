@@ -1,0 +1,44 @@
+@*
+    A faixa de fecho, antes do rodape.
+
+    O site acabava a direito no rodape: a ultima coisa de conteudo era
+    seguida de colunas de links e do copyright, sem nada pelo meio. Esta
+    faixa fecha a pagina e deixa tres sitios para onde ir a seguir.
+
+    Quem nao a quiser numa pagina (o checkout, por exemplo, onde nao convem
+    distrair) poe ViewData["SemFecho"] = true.
+*@
+
+<div class="fecho">
+    <div class="container">
+
+        <p class="fecho-marca reveal">MYBIOME</p>
+
+        <h2 class="reveal" data-atraso="60">Leva uma planta contigo</h2>
+        <p class="reveal" data-atraso="110">Tres caminhos para a proxima.</p>
+
+        <div class="row">
+            <div class="col-md-4 reveal" data-atraso="160">
+                <a class="fecho-carta" href="@Url.Action("Index", "PlantFinder")">
+                    <h3>Encontra a tua planta</h3>
+                    <p>Tres perguntas sobre a tua casa e sugerimos o que vai dar-se bem la. <span class="seta">&rarr;</span></p>
+                </a>
+            </div>
+
+            <div class="col-md-4 reveal" data-atraso="220">
+                <a class="fecho-carta" href="@Url.Action("Index", "Blog")">
+                    <h3>Novidades</h3>
+                    <p>O que ha de novo na loja, e como tratar do que ja tens. <span class="seta">&rarr;</span></p>
+                </a>
+            </div>
+
+            <div class="col-md-4 reveal" data-atraso="280">
+                <a class="fecho-carta" href="@Url.Action("Index", "PlantGame")">
+                    <h3>Planta do dia</h3>
+                    <p>Adivinha a planta de hoje. Uma por dia, igual para toda a gente. <span class="seta">&rarr;</span></p>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>

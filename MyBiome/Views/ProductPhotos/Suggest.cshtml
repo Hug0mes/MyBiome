@@ -3,13 +3,6 @@
 @{
     ViewData["Title"] = "Sugerir fotografias";
     Layout = "~/Views/Dashboard/_Layout.cshtml";
-
-    var actuais = new[]
-    {
-        (Slot: 1, Nome: "Principal", Ficheiro: Model.Product.Image1, Credito: Model.Product.Image1Credit),
-        (Slot: 2, Nome: "Detalhe 1", Ficheiro: Model.Product.Image2, Credito: Model.Product.Image2Credit),
-        (Slot: 3, Nome: "Detalhe 2", Ficheiro: Model.Product.Image3, Credito: Model.Product.Image3Credit)
-    };
 }
 
 <style>
@@ -22,44 +15,64 @@
 <div class="container-fluid py-4">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h4 mb-0">Fotografias de @Model.Product.Name</h2>
+        <h2 class="h4 mb-0">Fotografias de @Model.Titulo</h2>
         <div>
-            <a asp-controller="Products" asp-action="Edit" asp-route-id="@Model.Product.Id" class="btn btn-sm btn-outline-secondary">Editar produto</a>
-            <a asp-controller="Products" asp-action="Index" class="btn btn-sm btn-outline-secondary">Voltar a lista</a>
+            @if (Model.EditarPara != null)
+            {
+                <a href="@Model.EditarPara" class="btn btn-sm btn-outline-secondary">Editar</a>
+            }
+            @if (Model.VoltarPara != null)
+            {
+                <a href="@Model.VoltarPara" class="btn btn-sm btn-outline-secondary">Voltar a lista</a>
+            }
         </div>
     </div>
 
     <h3 class="h6 text-uppercase text-muted">No catalogo agora</h3>
-    <div class="row mb-5">
-        @foreach (var actual in actuais)
+    <div class="row mb-4">
+        @foreach (var lugar in Model.Lugares)
         {
             <div class="col-md-4 foto-actual">
-                <img src="@ImageHelper.GetImageLink(actual.Ficheiro, "products", Model.Product.Name)"
-                     asp-append-version="true" alt="@actual.Nome" />
-                <p class="mb-1 mt-2"><strong>@actual.Slot. @actual.Nome</strong></p>
-                @if (!string.IsNullOrWhiteSpace(actual.Credito))
+                <img src="@ImageHelper.GetImageLink(lugar.Ficheiro, Model.Subpasta, Model.NomeParaDesenho)"
+                     asp-append-version="true" alt="@lugar.Nome" />
+                <p class="mb-1 mt-2"><strong>@lugar.Numero. @lugar.Nome</strong></p>
+                @if (!string.IsNullOrWhiteSpace(lugar.Credito))
                 {
-                    <p class="foto-credito">@actual.Credito</p>
+                    <p class="foto-credito">@lugar.Credito</p>
                 }
             </div>
         }
     </div>
+
+    @* O nome acerta quase sempre, mas quando nao acerta era preciso mudar o
+       nome do produto so para experimentar outra busca. *@
+    <form method="get" action="@Model.AccaoProcurar" class="form-inline mb-4">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <label class="mr-2 text-muted small" for="termo">Procurar por outro nome</label>
+        <input type="text" id="termo" name="termo" value="@Model.Termo" class="form-control form-control-sm mr-2"
+               placeholder="@Model.Titulo" style="min-width: 260px;" />
+        <button type="submit" class="btn btn-sm btn-outline-dark">Procurar</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Termo))
+        {
+            <a href="@Model.AccaoProcurar" class="btn btn-sm btn-link">voltar ao nome</a>
+        }
+    </form>
 
     <h3 class="h6 text-uppercase text-muted">Sugestoes da Wikimedia Commons</h3>
 
     @if (Model.Photos.Count == 0)
     {
         <div class="alert alert-warning">
-            Nao encontramos fotografias para este nome. A busca usa o nome cientifico
-            quando ele esta entre parenteses no nome do produto — por exemplo
-            <em>Snake Plant (Sansevieria)</em>. Experimenta acrescenta-lo e voltar aqui.
+            Nao encontramos fotografias com esse nome. A busca acerta melhor com o
+            nome cientifico — <em>Lavandula angustifolia</em> em vez de <em>Lavanda</em>.
+            Experimenta escreve-lo na caixa acima.
         </div>
     }
     else
     {
         <p class="text-muted small">
             Escolhe em que lugar queres cada fotografia. Ao escolher, a imagem e
-            descarregada para o servidor e gravada no produto, com o credito do autor.
+            descarregada para o servidor e gravada, com o credito do autor.
             Fotografias da Wikimedia Commons, sob licenca livre.
         </p>
 
@@ -81,16 +94,17 @@
                         </p>
 
                         <div class="btn-group btn-group-sm w-100" role="group">
-                            @for (int slot = 1; slot <= 3; slot++)
+                            @foreach (var lugar in Model.Lugares)
                             {
-                                <form asp-action="Apply" method="post" class="w-100">
-                                    <input type="hidden" name="id" value="@Model.Product.Id" />
-                                    <input type="hidden" name="slot" value="@slot" />
+                                <form method="post" action="@Model.AccaoAplicar" class="w-100">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@Model.Id" />
+                                    <input type="hidden" name="slot" value="@lugar.Numero" />
                                     <input type="hidden" name="title" value="@foto.Title" />
                                     <input type="hidden" name="credit" value="@foto.Credit" />
-                                    <button type="submit" class="btn btn-sm btn-outline-dark w-100"
-                                            title="@(slot == 1 ? "Usar como imagem principal" : $"Usar como detalhe {slot - 1}")">
-                                        @slot
+                                    <input type="hidden" name="termo" value="@Model.Termo" />
+                                    <button type="submit" class="btn btn-sm btn-outline-dark w-100" title="Usar em @lugar.Nome">
+                                        @(Model.Lugares.Count == 1 ? "Usar" : lugar.Numero.ToString())
                                     </button>
                                 </form>
                             }

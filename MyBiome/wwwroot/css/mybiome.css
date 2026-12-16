@@ -1,0 +1,402 @@
+/* ------------------------------------------------------------------------
+   MyBiome — o que foi acrescentado ao tema.
+   Movimento curto e discreto: nada maior do que uns pixeis, nada mais
+   demorado do que meio segundo, excepto a folha que cai.
+   ------------------------------------------------------------------------ */
+
+/* 1. Bolinha do carrinho e coracao dos favoritos ------------------------- */
+
+.small-cart-count {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: #4d7e3e;
+    color: #fff;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Um salto curto quando o numero muda, para se dar por ele. */
+.bump { animation: mb-bump .32s ease-out; }
+
+@keyframes mb-bump {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.35); }
+    100% { transform: scale(1); }
+}
+
+form.a-enviar { opacity: .55; pointer-events: none; }
+
+[data-fav-card] { transition: opacity .25s ease, transform .25s ease; }
+[data-fav-card].a-sair { opacity: 0; transform: scale(.96); }
+
+/* 2. Cartoes de produto -------------------------------------------------- */
+
+.product-item {
+    transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.product-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .35);
+}
+
+.product-item .product-img img { transition: transform .5s ease; }
+.product-item:hover .product-img img { transform: scale(1.04); }
+
+/* 3. Aparecer ao entrar no ecra ------------------------------------------ */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .6s ease, transform .6s ease;
+}
+
+.reveal.visivel {
+    opacity: 1;
+    transform: none;
+}
+
+/* 4. A folha que cai ao clicar ------------------------------------------- */
+
+.folha {
+    position: fixed;
+    z-index: 2000;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: mb-folha-cair var(--t) cubic-bezier(.33, .05, .55, 1) forwards;
+}
+
+/* O balanco lateral vive num elemento proprio: a queda e o zigzag sao duas
+   animacoes com ritmos diferentes, e so compostas e que dao o movimento de
+   uma folha ao vento. */
+.folha > i {
+    display: block;
+    animation: mb-folha-baloucar var(--balanco) ease-in-out infinite alternate;
+}
+
+.folha svg {
+    display: block;
+    animation: mb-folha-rodar var(--t) linear forwards;
+}
+
+@keyframes mb-folha-cair {
+    0%   { transform: translateY(0);               opacity: 0; }
+    8%   {                                         opacity: 1; }
+    75%  {                                         opacity: 1; }
+    100% { transform: translateY(var(--queda));    opacity: 0; }
+}
+
+@keyframes mb-folha-baloucar {
+    from { transform: translateX(calc(var(--amplitude) * -1)); }
+    to   { transform: translateX(var(--amplitude)); }
+}
+
+@keyframes mb-folha-rodar {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(var(--giro)); }
+}
+
+/* 5. Seccao de fecho, antes do rodape ------------------------------------ */
+
+.fecho {
+    background: #f6f5f1;
+    padding: 72px 0 80px;
+    text-align: center;
+}
+
+.fecho-marca {
+    color: #c3cdb8;
+    letter-spacing: .9em;
+    font-size: .7rem;
+    margin-bottom: 1.4rem;
+}
+
+.fecho h2 {
+    font-size: 1.7rem;
+    margin-bottom: .6rem;
+}
+
+.fecho > .container > p {
+    color: #8a8a84;
+    margin-bottom: 3rem;
+}
+
+.fecho-carta {
+    display: block;
+    padding: 1.6rem 1rem;
+    color: inherit;
+    text-decoration: none;
+    border-top: 1px solid #e4e2da;
+    transition: transform .35s ease, border-color .35s ease;
+}
+
+.fecho-carta:hover {
+    transform: translateY(-3px);
+    border-top-color: #4d7e3e;
+    color: inherit;
+    text-decoration: none;
+}
+
+.fecho-carta h3 {
+    font-size: 1.05rem;
+    margin-bottom: .35rem;
+}
+
+.fecho-carta:hover h3 { color: #4d7e3e; }
+
+.fecho-carta p {
+    color: #8a8a84;
+    font-size: .86rem;
+    margin: 0;
+}
+
+.fecho-carta .seta {
+    display: inline-block;
+    transition: transform .35s ease;
+    color: #4d7e3e;
+}
+
+.fecho-carta:hover .seta { transform: translateX(5px); }
+
+/* 6. Voltar ao topo ------------------------------------------------------ */
+
+.ao-topo {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 1500;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: #4d7e3e;
+    color: #fff;
+    font-size: 17px;
+    line-height: 42px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity .3s ease, transform .3s ease;
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .5);
+}
+
+.ao-topo.visivel {
+    opacity: .9;
+    transform: none;
+    pointer-events: auto;
+}
+
+.ao-topo:hover { opacity: 1; }
+
+/* 7. Quem pediu menos movimento ao sistema nao leva nenhum ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .bump,
+    .folha,
+    .folha > i,
+    .folha svg {
+        animation: none !important;
+    }
+
+    .folha { display: none !important; }
+
+    .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .product-item,
+    .product-item .product-img img,
+    .fecho-carta,
+    .cat-foto img,
+    .ao-topo {
+        transition: none !important;
+    }
+
+    .product-item:hover,
+    .fecho-carta:hover { transform: none; }
+}
+
+/* 8. Blog ---------------------------------------------------------------- */
+
+.pilha .post {
+    padding: 2.6rem 0 2.8rem;
+    border-bottom: 1px solid #ebe9e2;
+}
+
+.pilha .post:first-child { padding-top: 0; }
+.pilha .post:last-child { border-bottom: 0; }
+
+.post-meta {
+    color: #a3a39c;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .11em;
+    margin-bottom: .5rem;
+}
+
+.post-titulo {
+    font-size: 1.55rem;
+    line-height: 1.3;
+    margin-bottom: .7rem;
+}
+
+.post-titulo a { color: inherit; }
+.post-titulo a:hover { color: #4d7e3e; text-decoration: none; }
+
+.post-resumo {
+    font-size: 1.05rem;
+    color: #6c6c66;
+    margin-bottom: 1rem;
+}
+
+.post-corpo { color: #4f4f4a; }
+.post-corpo p { margin-bottom: 1rem; }
+
+.post-capa {
+    display: block;
+    margin-bottom: 1.3rem;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #f2f2f0;
+}
+
+.post-capa img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform .6s ease;
+}
+
+a.post-capa:hover img { transform: scale(1.03); }
+
+.post-galeria {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 1.3rem 0 .5rem;
+}
+
+.post-galeria figure { margin: 0; }
+
+.post-galeria img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 3px;
+    background: #f2f2f0;
+}
+
+.post-galeria.aberta { grid-template-columns: repeat(2, 1fr); }
+.post-galeria.aberta img { aspect-ratio: 4 / 3; }
+
+.post-galeria figcaption {
+    font-size: .76rem;
+    color: #9a9a93;
+    margin-top: .3rem;
+}
+
+.post-ler a { font-size: .88rem; }
+.post-ler .seta { display: inline-block; transition: transform .3s ease; }
+.post-ler a:hover .seta { transform: translateX(4px); }
+
+.post-rascunho {
+    display: inline-block;
+    background: #e8e2c8;
+    color: #7a6a28;
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-bottom: .7rem;
+}
+
+.post-aberto .post-titulo { font-size: 2.1rem; }
+.post-aberto .post-corpo { font-size: 1.04rem; line-height: 1.75; }
+
+.post-link {
+    margin-top: 1.6rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid #ebe9e2;
+}
+
+.post-dono {
+    margin-top: 2.4rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid #ebe9e2;
+}
+
+/* Os tres modelos, na pagina de escolha. */
+
+.modelo {
+    display: block;
+    height: 100%;
+    padding: 1.6rem 1.4rem;
+    border: 1px solid #e6e4dc;
+    border-radius: 4px;
+    color: inherit;
+    transition: border-color .3s ease, transform .3s ease;
+}
+
+.modelo:hover {
+    border-color: #4d7e3e;
+    transform: translateY(-3px);
+    color: inherit;
+    text-decoration: none;
+}
+
+.modelo h3 { font-size: 1.05rem; margin: 1rem 0 .4rem; }
+.modelo p { font-size: .84rem; color: #8a8a84; margin: 0; }
+
+/* Um esboco do modelo, feito so com fundos: barras para o texto, um
+   rectangulo para a capa, tres quadrados para a galeria. */
+.modelo-desenho {
+    display: block;
+    height: 62px;
+    border-radius: 3px;
+    background-color: #f4f3ee;
+    background-repeat: no-repeat;
+}
+
+.modelo-desenho.nota {
+    background-image:
+        linear-gradient(#d9d7cc, #d9d7cc),
+        linear-gradient(#e4e2d9, #e4e2d9),
+        linear-gradient(#e4e2d9, #e4e2d9);
+    background-size: 46% 7px, 74% 5px, 60% 5px;
+    background-position: 13px 16px, 13px 32px, 13px 44px;
+}
+
+.modelo-desenho.artigo {
+    background-image:
+        linear-gradient(#cfd8c4, #cfd8c4),
+        linear-gradient(#e4e2d9, #e4e2d9),
+        linear-gradient(#e4e2d9, #e4e2d9);
+    background-size: 74% 26px, 74% 5px, 50% 5px;
+    background-position: 13px 10px, 13px 44px, 13px 54px;
+}
+
+.modelo-desenho.galeria {
+    background-image:
+        linear-gradient(#cfd8c4, #cfd8c4),
+        linear-gradient(#cfd8c4, #cfd8c4),
+        linear-gradient(#cfd8c4, #cfd8c4);
+    background-size: 19% 26px, 19% 26px, 19% 26px;
+    background-position: 10% 18px, 40% 18px, 70% 18px;
+}
+
+@media (max-width: 575px) {
+    .post-galeria,
+    .post-galeria.aberta { grid-template-columns: repeat(2, 1fr); }
+    .post-aberto .post-titulo { font-size: 1.6rem; }
+}

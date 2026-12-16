@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Escrever";
+}
+
+<div class="untree_co-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-9 mx-auto">
+
+                <p class="mb-4"><a asp-action="Index">&larr; Novidades</a></p>
+
+                <h1 class="h3 mb-2">O que vais escrever?</h1>
+                <p class="text-muted mb-5">Tres modelos. Cada um pede so o que precisa.</p>
+
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <a class="modelo" asp-action="Create" asp-route-template="@PostTemplate.Nota">
+                            <span class="modelo-desenho nota"></span>
+                            <h3>Nota</h3>
+                            <p>Texto curto, sem imagem. Para uma novidade ou um aviso rapido.</p>
+                        </a>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <a class="modelo" asp-action="Create" asp-route-template="@PostTemplate.Artigo">
+                            <span class="modelo-desenho artigo"></span>
+                            <h3>Artigo</h3>
+                            <p>Capa, linha de abertura e texto longo. Para um guia de cuidados.</p>
+                        </a>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <a class="modelo" asp-action="Create" asp-route-template="@PostTemplate.Galeria">
+                            <span class="modelo-desenho galeria"></span>
+                            <h3>Galeria</h3>
+                            <p>Varias fotografias com legenda. Para mostrar plantas que chegaram.</p>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

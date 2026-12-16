@@ -55,6 +55,19 @@ builder.Services.AddHttpClient("wikimedia", cliente =>
 });
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<PlantPhotoFinder>();
+builder.Services.AddScoped<PhotoLibrary>();
+
+// Quem pode escrever no blog: toda a gente que tenha um papel na casa e nao
+// seja so cliente. Escrito como politica e nao como lista de papeis para que
+// um papel novo (Editor, por exemplo) entre sozinho, sem se mexer aqui.
+builder.Services.AddAuthorization(opcoes =>
+{
+    opcoes.AddPolicy("EscreverNoBlog", politica =>
+        politica.RequireAuthenticatedUser()
+                .RequireAssertion(contexto =>
+                    contexto.User.Claims.Any(c =>
+                        c.Type == System.Security.Claims.ClaimTypes.Role && c.Value != "Customer")));
+});
 
 // ---------- Sessao (carrinho de compras) ----------
 builder.Services.AddDistributedMemoryCache();

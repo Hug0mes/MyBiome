@@ -3,6 +3,7 @@
     // Para onde voltar depois de meter no carrinho: a lista como a pessoa a
     // tem, filtros e ordenacao incluidos.
     string returnUrl = ViewData["ReturnUrl"] as string ?? Url.Action("ListProducts", "Products")!;
+    var favoritos = ViewData["Favoritos"] as HashSet<int> ?? new HashSet<int>();
 }
 @*
     A grelha de produtos da loja. Usada pela ListProducts no primeiro
@@ -27,16 +28,27 @@
                     <div class="content" style="transform: rotate(90deg);">
                         @* Era um link GET: bastava alguem seguir links na pagina
                            (um pre-carregador, um robot) para encher o carrinho. *@
-                        <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                        <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline" data-ajax="cart">
                             <input type="hidden" name="id" value="@products.Id" />
                             <input type="hidden" name="returnUrl" value="@returnUrl" />
                             <button type="submit" class="btn p-0 border-0 bg-transparent" title="Adicionar ao carrinho">
                                 <img style="width: 19px; height: 19px; opacity:0.8; box-shadow: 2px 2px 1px 1px rgba(255, 255, 255, 0.5);" src="~/images/icons/cart.png" alt="Adicionar ao carrinho" />
                             </button>
                         </form>
-                        <a asp-controller="Favorites" asp-action="AddToFavorite" asp-route-id="@products.Id">
-                            <img style="width: 19px; height: 19px;" src="~/images/icons/empty_heart.png" alt="Adicionar aos favoritos" />
-                        </a>
+                        @* Era um link GET, que gravava na base ao ser seguido por
+                           um robot ou por um pre-carregador do browser. *@
+                        <form asp-controller="Favorites" asp-action="Toggle" method="post" class="d-inline"
+                              data-ajax="fav" data-favorito="@(favoritos.Contains(products.Id) ? "sim" : "nao")">
+                            <input type="hidden" name="id" value="@products.Id" />
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button type="submit" class="btn p-0 border-0 bg-transparent" title="Favoritos">
+                                <img style="width: 19px; height: 19px;" data-fav-icon
+                                     data-vazio="@Url.Content("~/images/icons/empty_heart.png")"
+                                     data-cheio="@Url.Content("~/images/icons/filled_heart.png")"
+                                     src="@Url.Content(favoritos.Contains(products.Id) ? "~/images/icons/filled_heart.png" : "~/images/icons/empty_heart.png")"
+                                     alt="Favoritos" />
+                            </button>
+                        </form>
                     </div>
                 </div>
 

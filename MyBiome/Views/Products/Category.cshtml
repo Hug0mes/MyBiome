@@ -1,52 +1,131 @@
 ﻿@model List<Category>
 
-<div class="page-heading bg-light">
+@{
+    ViewData["Title"] = "Categorias";
+    var quantas = ViewData["Quantas"] as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
 
+<style>
+    /* Todas as imagens no mesmo rectangulo. Antes era width:auto com altura
+       fixa, por isso cada categoria ficava com uma largura diferente e a
+       grelha saia aos degraus. */
+    .cat-card {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .cat-foto {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        background: #f2f2f0;
+        border-radius: 3px;
+    }
+
+    /* Para browsers sem aspect-ratio. */
+    @@supports not (aspect-ratio: 4 / 3) {
+        .cat-foto { height: 0; padding-bottom: 75%; }
+    }
+
+    .cat-foto img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .6s ease;
+    }
+
+    .cat-card:hover .cat-foto img { transform: scale(1.04); }
+
+    .cat-nome {
+        margin: .9rem 0 .35rem;
+        font-size: 1.1rem;
+    }
+
+    .cat-card:hover .cat-nome { color: #4d7e3e; }
+
+    .cat-contagem { color: #999; font-size: .82rem; }
+
+    .cat-subs { list-style: none; padding: 0; margin: .6rem 0 0; }
+
+    .cat-subs li { display: inline-block; margin: 0 .5rem .35rem 0; }
+
+    .cat-subs a {
+        font-size: .82rem;
+        color: #777;
+        border-bottom: 1px solid #e3e3e3;
+        padding-bottom: 1px;
+    }
+
+    .cat-subs a:hover { color: #4d7e3e; border-bottom-color: #4d7e3e; }
+
+    .cat-credito { font-size: 10px; color: #bbb; margin-top: .3rem; }
+</style>
+
+<div class="page-heading bg-light">
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>Categories</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>Categories</strong></p>
+                <h1>Categorias</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="Index">Home</a> / <strong>Categorias</strong></p>
             </div>
-
         </div>
     </div>
 </div>
-    <br />
-<div class="container">
-    <div class="row mb-4">
-        @if (Model.Count > 0)
-        {
+
+<div class="untree_co-section">
+    <div class="container">
+        <div class="row">
+            @if (Model.Count == 0)
+            {
+                <div class="col-md-12 text-center">
+                    <p>Ainda nao ha categorias.</p>
+                </div>
+            }
+
             @foreach (var category in Model)
             {
-                <div class="col-md-4 mb-4">
-                    <img style="width: auto; height: 190px; object-fit: cover; max-width: 100%;" src="@ImageHelper.GetImageLink(category.Image, "categories")" class="card-img-top" alt="Produto" asp-append-version="true">
-                   
-                    <h4 style=""><span>@category.Name</span></h4>
+                int total = quantas.TryGetValue(category.Id, out int n) ? n : 0;
+
+                <div class="col-6 col-md-4 mb-5">
+                    @* Toda a imagem e o nome levam a loja ja filtrada por esta
+                       categoria. Antes nada aqui era clicavel: a pagina
+                       mostrava as categorias e nao se podia ir a lado nenhum. *@
+                    <a class="cat-card"
+                       href="@Url.Action("ListProducts", "Products", new { categoryId = category.Id })">
+                        <div class="cat-foto">
+                            <img src="@ImageHelper.GetImageLink(category.Image, "categories", category.Name)"
+                                 alt="@category.Name" asp-append-version="true" loading="lazy" />
+                        </div>
+                        <h4 class="cat-nome">@category.Name</h4>
+                    </a>
+
+                    @if (total > 0)
+                    {
+                        <p class="cat-contagem mb-0">@total @(total == 1 ? "planta" : "plantas")</p>
+                    }
 
                     @if (category.SubCategories != null && category.SubCategories.Count > 0)
                     {
-                        <div class="card-body">
+                        <ul class="cat-subs">
                             @foreach (var subCategory in category.SubCategories)
                             {
-                                <p class="card-title">@subCategory.Name</p>
+                                <li>
+                                    <a href="@Url.Action("ListProducts", "Products", new { subCategoryId = subCategory.Id })">@subCategory.Name</a>
+                                </li>
                             }
-                        </div>
+                        </ul>
                     }
-                    else
+
+                    @if (!string.IsNullOrWhiteSpace(category.ImageCredit))
                     {
-                        <div class="col-md-12">
-                            <p>No subcategories available.</p>
-                        </div>
+                        <p class="cat-credito">@category.ImageCredit</p>
                     }
                 </div>
             }
-        }
-        else
-        {
-            <div class="col-md-12">
-                <p>No categories available.</p>
-            </div>
-        }
+        </div>
     </div>
 </div>

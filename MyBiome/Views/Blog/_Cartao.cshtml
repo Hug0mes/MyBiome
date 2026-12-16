@@ -1,0 +1,69 @@
+@model BlogPost
+@*
+    Uma publicacao na pilha do blog. O modelo escolhido manda no desenho.
+*@
+@{
+    string quando = (Model.PublishedAt ?? Model.CreatedAt).ToLocalTime().ToString("d 'de' MMMM 'de' yyyy",
+        new System.Globalization.CultureInfo("pt-PT"));
+
+    var fotos = Model.Images?.OrderBy(i => i.Ordem).ToList() ?? new List<BlogImage>();
+}
+
+<article class="post post-@Model.Template.ToString().ToLowerInvariant() reveal">
+
+    @if (!Model.Published)
+    {
+        <span class="post-rascunho">Rascunho</span>
+    }
+
+    @if (Model.Template == PostTemplate.Artigo && !string.IsNullOrWhiteSpace(Model.CoverImage))
+    {
+        <a class="post-capa" asp-action="Details" asp-route-id="@Model.Id">
+            <img src="~/images/blog/@Model.CoverImage" alt="@Model.Title" loading="lazy" />
+        </a>
+    }
+
+    <p class="post-meta">@quando · @Model.AuthorName</p>
+
+    <h2 class="post-titulo">
+        <a asp-action="Details" asp-route-id="@Model.Id">@Model.Title</a>
+    </h2>
+
+    @if (Model.Template == PostTemplate.Artigo && !string.IsNullOrWhiteSpace(Model.Summary))
+    {
+        <p class="post-resumo">@Model.Summary</p>
+    }
+
+    @if (Model.Template == PostTemplate.Nota)
+    {
+        <div class="post-corpo"><partial name="_Corpo" model="@Model.Body" /></div>
+    }
+
+    @if (Model.Template == PostTemplate.Galeria)
+    {
+        <div class="post-corpo"><partial name="_Corpo" model="@Model.Body" /></div>
+
+        @if (fotos.Count > 0)
+        {
+            <div class="post-galeria">
+                @foreach (var foto in fotos.Take(6))
+                {
+                    <figure>
+                        <img src="~/images/blog/@foto.FileName" alt="@foto.Caption" loading="lazy" />
+                        @if (!string.IsNullOrWhiteSpace(foto.Caption))
+                        {
+                            <figcaption>@foto.Caption</figcaption>
+                        }
+                    </figure>
+                }
+            </div>
+        }
+    }
+
+    <p class="post-ler">
+        <a asp-action="Details" asp-route-id="@Model.Id">
+            @(Model.Template == PostTemplate.Nota ? "Ver a publicacao" : "Continuar a ler") <span class="seta">&rarr;</span>
+        </a>
+    </p>
+
+</article>

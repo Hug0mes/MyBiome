@@ -1,118 +1,143 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.CodeAnalysis;
-using System.Web;
 using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
 using MyBiome.Models;
-using MyBiome.Models.ViewModels;
 using NToastNotify;
 using System.Security.Claims;
-using Castle.Core.Resource;
-
 
 namespace MyBiome.Controllers
-{   
+{
     [Authorize]
     public class FavoritesController : Controller
     {
-        private readonly UserManager<AppUser> _userManager;
         private readonly DataContext _context;
-        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IToastNotification _toastNotification;
 
-        public FavoritesController(UserManager<AppUser> userManager, DataContext context, IHttpContextAccessor httpContextAccessor, IToastNotification nToastNotify)
+        public FavoritesController(DataContext context, IToastNotification toastNotification)
         {
             _context = context;
-            _userManager = userManager;
-            _httpContextAccessor = httpContextAccessor;
-            _toastNotification = nToastNotify;
+            _toastNotification = toastNotification;
         }
 
+        private string UtilizadorActual => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+
+        private bool PedeJson => Pedidos.PedeJson(Request);
 
         public async Task<IActionResult> Favorites()
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            string userId = UtilizadorActual;
 
-            // Recuperar os produtos favoritos do banco de dados para o usuário atualmente autenticado
-            List<Favorites> favoriteItems = _context.Favorites
-                .Where(f => f.CostumerId == userId)
+            // Antes eram tres consultas: os favoritos, depois os ids, depois
+            // os produtos outra vez. O Include ja traz o produto.
+            List<Products> favoritos = await _context.Favorites
+                .AsNoTracking()
+                .Where(f => f.CostumerId == userId && f.Products != null)
                 .Include(f => f.Products)
-                .ToList();
+                .OrderByDescending(f => f.Id)
+                .Select(f => f.Products!)
+                .ToListAsync();
 
-            // Extrair a lista de IDs dos produtos favoritos
-            List<int> favoriteProductIds = favoriteItems.Select(f => f.Products.Id).ToList();
-
-            // Recuperar os detalhes dos produtos favoritos com base nos IDs
-            List<Products> favoriteProducts = _context.Products
-                .Where(p => favoriteProductIds.Contains(p.Id))
-                .ToList();
-
-            // Envia a lista de favoritos para a view
-            return View(favoriteProducts);
+            return View(favoritos);
         }
 
-       
-
-        [HttpGet]
+        /// <summary>
+        /// Liga e desliga o favorito no mesmo botao.
+        ///
+        /// A accao antiga aceitava GET, o que punha o browser a gravar na
+        /// base ao carregar uma imagem ou ao pre-visitar o link, e nao
+        /// verificava se o produto ja la estava: carregar duas vezes deixava
+        /// duas linhas iguais na tabela.
+        /// </summary>
         [HttpPost]
-        public async Task<IActionResult> AddToFavorite(int id)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Toggle(int id, string? returnUrl = null)
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null)
+            string userId = UtilizadorActual;
+
+            bool existe = await _context.Products.AnyAsync(p => p.Id == id);
+
+            if (!existe)
             {
-                return RedirectToAction("Index", "Home");
+                return Responder(false, 0, "erro", "Esse produto ja nao existe.", id, returnUrl);
             }
 
-            string userId = _userManager.GetUserId(User);
-            var favorite = new Favorites
-            {
-                CostumerId = userId,
-                ProductId = id,
-            };
+            List<Favorites> linhas = await _context.Favorites
+                .Where(f => f.CostumerId == userId && f.ProductId == id)
+                .ToListAsync();
 
-            _context.Favorites.Add(favorite);
+            bool ficouFavorito;
+            string mensagem;
+
+            if (linhas.Count > 0)
+            {
+                // RemoveRange e nao Remove: se ficaram duplicados da versao
+                // antiga, saem todos de uma vez.
+                _context.Favorites.RemoveRange(linhas);
+                ficouFavorito = false;
+                mensagem = "Tirado dos favoritos.";
+            }
+            else
+            {
+                _context.Favorites.Add(new Favorites { CostumerId = userId, ProductId = id });
+                ficouFavorito = true;
+                mensagem = "Guardado nos favoritos.";
+            }
+
             await _context.SaveChangesAsync();
 
-           _toastNotification.AddSuccessToastMessage($"The product has been added to favorites!");
+            int total = await _context.Favorites.CountAsync(f => f.CostumerId == userId);
 
-            return Redirect(Request.Headers["Referer"].ToString());
+            return Responder(ficouFavorito, total, "ok", mensagem, id, returnUrl);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Remove(int id)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Remove(int id, string? returnUrl = null)
         {
+            string userId = UtilizadorActual;
 
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            List<Favorites> linhas = await _context.Favorites
+                .Where(f => f.CostumerId == userId && f.ProductId == id)
+                .ToListAsync();
 
-            var favorite = await _context.Favorites
-                .FirstOrDefaultAsync(f => f.CostumerId == userId && f.ProductId == id);
-
-            if (favorite == null)
+            if (linhas.Count > 0)
             {
-                return NotFound();
+                _context.Favorites.RemoveRange(linhas);
+                await _context.SaveChangesAsync();
             }
 
-            _context.Favorites.Remove(favorite);
-            await _context.SaveChangesAsync();
+            int total = await _context.Favorites.CountAsync(f => f.CostumerId == userId);
 
-            return RedirectToAction("favorites", "Dashboard");
+            return Responder(false, total, "ok", "Tirado dos favoritos.", id, returnUrl);
+        }
+
+        private IActionResult Responder(
+            bool favorito, int total, string tipo, string mensagem, int produtoId, string? returnUrl)
+        {
+            if (PedeJson)
+            {
+                return Json(new { favorito, total, tipo, mensagem, produtoId });
+            }
+
+            if (tipo == "erro")
+            {
+                _toastNotification.AddErrorToastMessage(mensagem);
+            }
+            else
+            {
+                _toastNotification.AddSuccessToastMessage(mensagem);
+            }
+
+            // O Referer vinha de fora e era usado tal e qual, o que dava erro
+            // sem Referer e redireccionava para fora do site com um de fora.
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
+            return RedirectToAction(nameof(Favorites));
         }
     }
-
-    //public bool IsProductFavorite(int productId)
-    //{
-    //    var user = _userManager.GetUserAsync(User).Result;
-    //    if (user != null)
-    //    {
-    //        // Verificar se o produto está na lista de favoritos do usuário
-    //        var favorite = _context.Favorites.FirstOrDefault(f => f.CostumerId == user.Id && f.ProductId == productId);
-    //        return favorite != null;
-    //    }
-
-    //    return false;
-    //}
-
-
 }

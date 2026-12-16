@@ -1,0 +1,127 @@
+@model BlogPostForm
+
+@{
+    bool aEditar = Model.Id != 0;
+    ViewData["Title"] = aEditar ? "Editar publicacao" : "Escrever";
+    ViewData["SemFecho"] = true;
+}
+
+<div class="untree_co-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+
+                <p class="mb-4"><a asp-action="Index">&larr; Novidades</a></p>
+
+                <h1 class="h3 mb-1">@(aEditar ? "Editar" : "Nova publicacao")</h1>
+                <p class="text-muted mb-4">Modelo: <strong>@Model.Template</strong></p>
+
+                <form asp-action="@(aEditar ? "Edit" : "Create")" asp-route-id="@(aEditar ? Model.Id : (int?)null)"
+                      method="post" enctype="multipart/form-data">
+
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                    <input type="hidden" asp-for="Template" />
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="form-group">
+                        <label asp-for="Title">Titulo</label>
+                        <input asp-for="Title" class="form-control" autofocus />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    @if (Model.Template == PostTemplate.Artigo)
+                    {
+                        <div class="form-group">
+                            <label asp-for="Summary">Linha de abertura</label>
+                            <input asp-for="Summary" class="form-control" />
+                            <small class="form-text text-muted">Uma frase. E o que aparece na lista.</small>
+                            <span asp-validation-for="Summary" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Cover">Capa</label>
+                            @if (!string.IsNullOrWhiteSpace(Model.CoverActual))
+                            {
+                                <div class="mb-2">
+                                    <img src="~/images/blog/@Model.CoverActual" alt="" style="max-height: 130px;" />
+                                    <label class="d-block mt-1 small">
+                                        <input type="checkbox" asp-for="RemoverCapa" /> tirar esta capa
+                                    </label>
+                                </div>
+                            }
+                            <input asp-for="Cover" type="file" class="form-control-file" accept="image/*" />
+                            <small class="form-text text-muted">JPG, PNG, WEBP ou GIF, ate 6 MB.</small>
+                        </div>
+                    }
+
+                    <div class="form-group">
+                        <label asp-for="Body">Texto</label>
+                        <textarea asp-for="Body" class="form-control" rows="@(Model.Template == PostTemplate.Nota ? 6 : 14)"></textarea>
+                        <small class="form-text text-muted">Deixa uma linha em branco entre paragrafos.</small>
+                        <span asp-validation-for="Body" class="text-danger"></span>
+                    </div>
+
+                    @if (Model.Template == PostTemplate.Galeria)
+                    {
+                        @if (Model.FotosActuais.Count > 0)
+                        {
+                            <div class="form-group">
+                                <label>Fotografias que ja la estao</label>
+                                <div class="row">
+                                    @foreach (var foto in Model.FotosActuais)
+                                    {
+                                        <div class="col-4 col-md-3 mb-3 text-center">
+                                            <img src="~/images/blog/@foto.FileName" alt="" style="width: 100%; height: 90px; object-fit: cover;" />
+                                            <label class="small d-block mt-1">
+                                                <input type="checkbox" name="ApagarFotos" value="@foto.Id" /> apagar
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <div class="form-group">
+                            <label>Juntar fotografias</label>
+                            @for (int i = 0; i < 4; i++)
+                            {
+                                <div class="d-flex mb-2" style="gap: 8px;">
+                                    <input type="file" name="Fotos" class="form-control-file" accept="image/*" style="flex: 1;" />
+                                    <input type="text" name="Legendas" class="form-control" placeholder="legenda (opcional)" style="flex: 1;" />
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="form-group">
+                        <label asp-for="LinkUrl">Link (opcional)</label>
+                        <input asp-for="LinkUrl" class="form-control" placeholder="https://..." />
+                        <span asp-validation-for="LinkUrl" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="LinkText">Texto do link</label>
+                        <input asp-for="LinkText" class="form-control" placeholder="Ver a planta na loja" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" asp-for="Published" /> publicar ja
+                        </label>
+                        <small class="form-text text-muted">Sem isto fica rascunho, visivel so para ti.</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-black">@(aEditar ? "Guardar" : "Publicar")</button>
+                    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

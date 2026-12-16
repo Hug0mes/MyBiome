@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Details";
+    var favoritos = ViewData["Favoritos"] as HashSet<int> ?? new HashSet<int>();
+    bool jaEFavorito = favoritos.Contains(Model.Id);
 }
 <div style=" padding: 40px;
   margin-top: 40px;">
@@ -56,7 +58,7 @@
 
 					@* Era um link GET; passa a POST, como as restantes accoes do
 					   carrinho. *@
-					<form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+					<form asp-controller="Cart" asp-action="Add" method="post" class="d-inline" data-ajax="cart">
 						<input type="hidden" name="id" value="@Model.Id" />
 						<input type="hidden" name="returnUrl" value="@Url.Action("Details", "Products", new { id = Model.Id })" />
 						<button type="submit" class="btn btn-primary btn-sm">Adicionar ao carrinho</button>
@@ -68,8 +70,21 @@
 				}
 
 				@* Era um <button> com asp-controller/asp-action, atributos que so
-				   funcionam em <a>: o botao dos favoritos nao fazia nada. *@
-				<a class="btn btn-outline-primary btn-sm" asp-controller="Favorites" asp-action="AddToFavorite" asp-route-id="@Model.Id">Adicionar aos favoritos</a>
+				   funcionam em <a>: o botao dos favoritos nao fazia nada.
+				   Agora e um formulario, e com JavaScript nao recarrega. *@
+				<form asp-controller="Favorites" asp-action="Toggle" method="post" class="d-inline"
+					  data-ajax="fav" data-favorito="@(jaEFavorito ? "sim" : "nao")">
+					<input type="hidden" name="id" value="@Model.Id" />
+					<input type="hidden" name="returnUrl" value="@Url.Action("Details", "Products", new { id = Model.Id })" />
+					<button type="submit" class="btn btn-outline-primary btn-sm">
+						<img style="width: 15px; height: 15px; margin-right: 4px;" data-fav-icon
+							 data-vazio="@Url.Content("~/images/icons/empty_heart.png")"
+							 data-cheio="@Url.Content("~/images/icons/filled_heart.png")"
+							 src="@Url.Content(jaEFavorito ? "~/images/icons/filled_heart.png" : "~/images/icons/empty_heart.png")"
+							 alt="" />
+						<span data-fav-text>@(jaEFavorito ? "Nos favoritos" : "Adicionar aos favoritos")</span>
+					</button>
+				</form>
 			</div>
 		</div>
 	</div>

@@ -1,12 +1,16 @@
-﻿@model CartViewModel
+@model CartViewModel
 
 @{
     ViewData["Title"] = "Cart";
+    bool vazio = Model.CartItems.Count == 0;
 }
 
 <style>
     .cart-qty .form-control { max-width: 60px; }
     .cart-line img { max-height: 110px; }
+    .cart-line { transition: opacity .25s ease, transform .25s ease; }
+    .cart-line.a-sair { opacity: 0; transform: translateX(14px); }
+    form.a-enviar { opacity: .55; pointer-events: none; }
 </style>
 
 <div class="page-heading bg-light">
@@ -23,20 +27,19 @@
 <div class="untree_co-section">
     <div class="container">
 
-        @if (Model.CartItems.Count == 0)
-        {
-            <div class="row">
-                <div class="col-md-8 mx-auto text-center">
-                    <h3 class="h4 mb-4">O carrinho esta vazio.</h3>
-                    <p>
-                        <a href="@Url.Action("ListProducts", "Products")" class="btn btn-black btn-sm">Ver as plantas</a>
-                        <a href="@Url.Action("Index", "PlantFinder")" class="btn btn-outline-black btn-sm">Encontra a tua planta</a>
-                    </p>
-                </div>
+        @* Os dois blocos existem sempre na pagina. Quando o carrinho fica
+           vazio sem recarregar, o JavaScript troca-os. *@
+        <div class="row" data-cart-empty hidden="@(!vazio)">
+            <div class="col-md-8 mx-auto text-center">
+                <h3 class="h4 mb-4">O carrinho esta vazio.</h3>
+                <p>
+                    <a href="@Url.Action("ListProducts", "Products")" class="btn btn-black btn-sm">Ver as plantas</a>
+                    <a href="@Url.Action("Index", "PlantFinder")" class="btn btn-outline-black btn-sm">Encontra a tua planta</a>
+                </p>
             </div>
-        }
-        else
-        {
+        </div>
+
+        <div data-cart-table hidden="@vazio">
             <div class="row mb-5">
                 <div class="col-md-12">
                     <div class="site-blocks-table">
@@ -54,7 +57,7 @@
                             <tbody>
                                 @foreach (var item in Model.CartItems)
                                 {
-                                    <tr class="cart-line">
+                                    <tr class="cart-line" data-cart-line="@item.ProductId">
                                         <td class="product-thumbnail">
                                             <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
                                                 <img src="@ImageHelper.GetImageLink(item.Image, "products", item.ProductName)" asp-append-version="true"
@@ -74,13 +77,13 @@
                                             }
                                         </td>
 
-                                        <td>@item.Price &euro;</td>
+                                        <td>@item.Price.ToString("0.00") &euro;</td>
 
                                         <td>
                                             @* Tudo em POST: estes botoes eram links GET, por isso qualquer
                                                coisa que siga links (um pre-carregador do browser, um robot)
                                                mexia no carrinho de quem estava a ver a pagina. *@
-                                            <form asp-action="SetQuantity" method="post" class="cart-qty">
+                                            <form asp-action="SetQuantity" method="post" class="cart-qty" data-ajax="cart">
                                                 <input type="hidden" name="id" value="@item.ProductId" />
                                                 <div class="input-group">
                                                     <div class="input-group-prepend">
@@ -92,7 +95,7 @@
                                                            value="@item.Quantity" min="1" max="@item.Stock" />
 
                                                     <div class="input-group-append">
-                                                        <button type="submit" formaction="@Url.Action("Add")"
+                                                        <button type="submit" formaction="@Url.Action("Add")" data-cart-more
                                                                 class="btn btn-outline-black" title="Mais um"
                                                                 @(item.Quantity >= item.Stock ? "disabled" : "")>+</button>
                                                     </div>
@@ -102,10 +105,10 @@
                                             </form>
                                         </td>
 
-                                        <td>@item.Total &euro;</td>
+                                        <td data-line-total>@item.Total.ToString("0.00") &euro;</td>
 
                                         <td>
-                                            <form asp-action="Remove" method="post">
+                                            <form asp-action="Remove" method="post" data-ajax="cart">
                                                 <input type="hidden" name="id" value="@item.ProductId" />
                                                 <button type="submit" class="btn btn-black btn-sm" title="Retirar do carrinho">X</button>
                                             </form>
@@ -127,7 +130,7 @@
                         <div class="col-md-6">
                             @* O Clear existia no controller desde sempre, sem nenhum
                                botao que lhe chamasse. *@
-                            <form asp-action="Clear" method="post">
+                            <form asp-action="Clear" method="post" data-ajax="cart">
                                 <button type="submit" class="btn btn-outline-black btn-sm btn-block">Esvaziar carrinho</button>
                             </form>
                         </div>
@@ -144,7 +147,9 @@
                             </div>
                             <div class="row mb-5">
                                 <div class="col-md-6"><span class="text-black">Total</span></div>
-                                <div class="col-md-6 text-right"><strong class="text-black">@Model.GrandTotal &euro;</strong></div>
+                                <div class="col-md-6 text-right">
+                                    <strong class="text-black" data-cart-total>@Model.GrandTotal.ToString("0.00") &euro;</strong>
+                                </div>
                             </div>
                             <div class="row">
                                 <div class="col-md-12">
@@ -155,27 +160,7 @@
                     </div>
                 </div>
             </div>
-        }
+        </div>
+
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        // O script antigo estava no corpo da pagina, antes do jQuery ser
-        // carregado no fim do layout: rebentava sempre e os botoes - e +
-        // nunca chegaram a funcionar. E mesmo que funcionasse, so mudava o
-        // numero na caixa, sem dizer nada ao servidor.
-        (function () {
-            Array.prototype.forEach.call(document.querySelectorAll('.cart-qty'), function (form) {
-                var botao = form.querySelector('.js-qty-submit');
-                var caixa = form.querySelector('input[name="quantity"]');
-
-                // Com JavaScript a quantidade grava-se ao sair da caixa; sem
-                // JavaScript fica o botao Actualizar.
-                if (botao) { botao.style.display = 'none'; }
-
-                caixa.addEventListener('change', function () { form.submit(); });
-            });
-        })();
-    </script>
-}

@@ -1,0 +1,14 @@
+@model string
+@*
+    O texto escrito pelo autor, em paragrafos.
+
+    O texto e tratado como texto e nunca como HTML: o Razor escapa o @Model,
+    por isso uma publicacao com <script> dentro aparece escrita, nao corre.
+    E a razao de nao haver aqui um editor com negritos.
+*@
+@foreach (var paragrafo in (Model ?? string.Empty)
+    .Replace("\r\n", "\n")
+    .Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+{
+    <p>@paragrafo.Trim()</p>
+}

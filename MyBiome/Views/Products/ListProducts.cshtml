@@ -3,6 +3,10 @@
     string termoActual = ViewBag.SearchString as string ?? "";
     int? categoriaActual = ViewBag.CategoryId as int?;
     int ordemActual = ViewBag.SortOption as int? ?? 1;
+    int? subcategoriaActual = ViewBag.SubCategoryId as int?;
+    string? nomeDaSubcategoria = subcategoriaActual == null
+        ? null
+        : Model.ProductsList?.FirstOrDefault()?.SubCategory?.Name;
 }
 
 <style>
@@ -30,6 +34,7 @@
            com os mesmos parametros que o JavaScript envia por fetch. *@
         <form id="pl-form" method="get" asp-controller="Products" asp-action="ListProducts">
             <input type="hidden" name="categoryId" id="pl-category" value="@(categoriaActual?.ToString() ?? "")" />
+            <input type="hidden" name="subCategoryId" id="pl-subcategory" value="@(subcategoriaActual?.ToString() ?? "")" />
 
             <div class="row align-items-center mb-4">
                 <div class="col-lg-3">
@@ -87,7 +92,16 @@
                     }
                 </ul>
 
-                <p class="pl-count mt-3" id="pl-count">@(Model.ProductsList?.Count ?? 0) produtos</p>
+                @if (subcategoriaActual != null)
+                {
+                    <p class="mt-3 mb-0 small">
+                        <strong>@(nomeDaSubcategoria ?? "Subcategoria")</strong><br />
+                        <a href="@Url.Action("ListProducts", "Products", new { categoryId = categoriaActual, searchString = termoActual, sortOption = ordemActual })">ver a categoria toda</a>
+                    </p>
+                }
+
+                @{ int quantosHa = Model.ProductsList?.Count ?? 0; }
+                <p class="pl-count mt-3" id="pl-count">@quantosHa @(quantosHa == 1 ? "produto" : "produtos")</p>
             </div>
 
             <div class="col-md-9">
@@ -201,6 +215,7 @@
     var search = document.getElementById('pl-search');
     var sort = document.getElementById('pl-sort');
     var category = document.getElementById('pl-category');
+    var subcategory = document.getElementById('pl-subcategory');
     var list = document.getElementById('pl-category-list');
     var grid = document.getElementById('pl-grid');
     var count = document.getElementById('pl-count');
@@ -218,6 +233,7 @@
         var p = new URLSearchParams();
         if (search.value.trim()) { p.set('searchString', search.value.trim()); }
         if (category.value) { p.set('categoryId', category.value); }
+        if (subcategory.value) { p.set('subCategoryId', subcategory.value); }
         if (sort.value && sort.value !== '1') { p.set('sortOption', sort.value); }
         return p;
     }
@@ -269,6 +285,10 @@
 
         e.preventDefault();
         category.value = link.getAttribute('data-category');
+
+        // Escolher uma categoria inteira larga a subcategoria que estivesse
+        // seleccionada; de outro modo o filtro mais estreito ganhava sempre.
+        subcategory.value = '';
 
         Array.prototype.forEach.call(list.querySelectorAll('a[data-category]'), function (a) {
             a.classList.toggle('active', a === link);

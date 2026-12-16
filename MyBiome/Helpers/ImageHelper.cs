@@ -24,10 +24,28 @@
                        System.Net.WebUtility.UrlEncode(PlantName ?? "Planta");
             }
 
+            // As categorias (e um produto) tem o endereco completo de uma
+            // fotografia da internet guardado neste campo, em vez do nome de
+            // um ficheiro nosso. Punha-se-lhe "~/images/..." a frente e o
+            // resultado nao era endereco nenhum: a pagina das categorias
+            // mostrava oito imagens partidas.
+            if (EnderecoCompleto(ImageName!))
+            {
+                return ImageName!;
+            }
+
             FolderName += FolderName != "" ? "/" : "";
 
             return "~/images/" + FolderName + ImageName;
         }
+
+        /// <summary>
+        /// So http e https. Um "javascript:" aqui corria no browser de quem
+        /// visse a pagina.
+        /// </summary>
+        private static bool EnderecoCompleto(string nome) =>
+            nome.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+            nome.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// "noimage.png" e o valor por omissao do modelo e nunca correspondeu

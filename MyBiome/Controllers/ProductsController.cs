@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MyBiome.Helpers;
 using MyBiome.Infrastructure;
 using MyBiome.Models;
+using System.Security.Claims;
 using NToastNotify;
 using MyBiome.Helpers;
 using Microsoft.AspNetCore.Identity;
@@ -43,21 +44,23 @@ namespace MyBiome.Controllers
 
         // GET: Products1
         [AllowAnonymous]
-        public async Task<IActionResult> ListProducts(string? searchString, int? categoryId, int sortOption = 1)
+        public async Task<IActionResult> ListProducts(string? searchString, int? categoryId, int? subCategoryId, int sortOption = 1)
         {
             // A filtragem e feita aqui, em SQL. Antes a vista recebia todos os
             // produtos e escondia-os em Razor, o que obrigava a recarregar a
             // pagina inteira a cada pesquisa.
             ProductsViewModel viewModel = new ProductsViewModel()
             {
-                ProductsList = await FiltrarProdutos(searchString, categoryId, sortOption),
+                ProductsList = await FiltrarProdutos(searchString, categoryId, subCategoryId, sortOption),
                 Categories = await _context.Categories.ToListAsync()
             };
 
             ViewBag.SearchString = searchString;
             ViewBag.CategoryId = categoryId;
             ViewBag.SortOption = sortOption;
-            ViewData["ReturnUrl"] = UrlDaLista(searchString, categoryId, sortOption);
+            ViewBag.SubCategoryId = subCategoryId;
+            ViewData["Favoritos"] = await FavoritosDoUtilizador();
+            ViewData["ReturnUrl"] = UrlDaLista(searchString, categoryId, subCategoryId, sortOption);
 
             return View(viewModel);
         }
@@ -72,29 +75,58 @@ namespace MyBiome.Controllers
         /// JavaScript, e as duas copias acabavam por divergir.
         /// </summary>
         [AllowAnonymous]
-        public async Task<IActionResult> SearchProducts(string? searchString, int? categoryId, int sortOption = 1)
+        public async Task<IActionResult> SearchProducts(string? searchString, int? categoryId, int? subCategoryId, int sortOption = 1)
         {
-            var produtos = await FiltrarProdutos(searchString, categoryId, sortOption);
+            var produtos = await FiltrarProdutos(searchString, categoryId, subCategoryId, sortOption);
 
             // Depois de meter no carrinho, a pessoa volta para a lista como a
             // tinha, nao para este endereco, que so devolve um pedaco de HTML.
-            ViewData["ReturnUrl"] = UrlDaLista(searchString, categoryId, sortOption);
+            ViewData["ReturnUrl"] = UrlDaLista(searchString, categoryId, subCategoryId, sortOption);
+            ViewData["Favoritos"] = await FavoritosDoUtilizador();
 
             return PartialView("_ProductGrid", produtos);
         }
 
-        private string UrlDaLista(string? searchString, int? categoryId, int sortOption) =>
-            Url.Action(nameof(ListProducts), "Products",
-                new { searchString, categoryId, sortOption }) ?? "/";
+        /// <summary>
+        /// Os ids que esta pessoa tem nos favoritos, para o coracao ja
+        /// aparecer cheio em vez de so mudar depois de se carregar nele.
+        /// </summary>
+        private async Task<HashSet<int>> FavoritosDoUtilizador()
+        {
+            if (!User.Identity?.IsAuthenticated ?? true)
+            {
+                return new HashSet<int>();
+            }
 
-        private async Task<List<Products>> FiltrarProdutos(string? searchString, int? categoryId, int sortOption)
+            string userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+
+            List<int> ids = await _context.Favorites
+                .AsNoTracking()
+                .Where(f => f.CostumerId == userId)
+                .Select(f => f.ProductId)
+                .ToListAsync();
+
+            return ids.ToHashSet();
+        }
+
+        private string UrlDaLista(string? searchString, int? categoryId, int? subCategoryId, int sortOption) =>
+            Url.Action(nameof(ListProducts), "Products",
+                new { searchString, categoryId, subCategoryId, sortOption }) ?? "/";
+
+        private async Task<List<Products>> FiltrarProdutos(string? searchString, int? categoryId, int? subCategoryId, int sortOption)
         {
             IQueryable<Products> query = _context.Products
                 .Include(p => p.SubCategory)
                 .ThenInclude(s => s!.Category)
                 .Where(p => p.Status == "Active");
 
-            if (categoryId.HasValue)
+            // A pagina das categorias liga tanto a categoria inteira como a
+            // cada subcategoria, por isso os dois filtros existem.
+            if (subCategoryId.HasValue)
+            {
+                query = query.Where(p => p.SubCategoryId == subCategoryId.Value);
+            }
+            else if (categoryId.HasValue)
             {
                 query = query.Where(p => p.SubCategory != null && p.SubCategory.CategoryId == categoryId.Value);
             }
@@ -133,11 +165,25 @@ namespace MyBiome.Controllers
         public IActionResult Category()
         {
 
-            //List<SubCategory> subCategories = _context.SubCategories
-            //    .Include(t => t.Category)
-            //    .ToList();
+            List<Category> categories = _context.Categories
+                .AsNoTracking()
+                .Include(c => c.SubCategories)
+                .OrderBy(c => c.Name)
+                .ToList();
 
-            List<Category> categories = _context.Categories.Include(c => c.SubCategories).ToList();
+            // Quantas plantas tem cada categoria. Contadas pela subcategoria,
+            // que e por onde os produtos estao de facto ligados: a navegacao
+            // Category.Products existe no modelo mas nunca foi preenchida.
+            Dictionary<int, int> quantas = _context.Products
+                .AsNoTracking()
+                .Where(p => p.Status == "Active")
+                .Include(p => p.SubCategory)
+                .Where(p => p.SubCategory != null)
+                .GroupBy(p => p.SubCategory!.CategoryId)
+                .Select(g => new { CategoryId = g.Key, Total = g.Count() })
+                .ToDictionary(x => x.CategoryId, x => x.Total);
+
+            ViewData["Quantas"] = quantas;
 
             return View(categories);
         }
@@ -159,6 +205,8 @@ namespace MyBiome.Controllers
             {
                 return NotFound();
             }
+
+            ViewData["Favoritos"] = await FavoritosDoUtilizador();
 
             return View(product);
         }
