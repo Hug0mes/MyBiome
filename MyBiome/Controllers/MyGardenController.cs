@@ -99,7 +99,7 @@ namespace MyBiome.Controllers
             {
                 UserId = userId!,
                 ProductId = productId,
-                WateredOn = DateTime.Today
+                WateredOn = DateTime.UtcNow.Date
             });
 
             await _context.SaveChangesAsync();

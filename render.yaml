@@ -1,0 +1,45 @@
+# Blueprint do Render: descreve o servico e a base de dados.
+#
+# Serve para dois fins. Criar tudo de uma vez em Blueprints > New Blueprint
+# Instance, e deixar escrito o que o servico precisa — sem isto, a unica
+# copia da configuracao fica no painel do Render, onde ninguem a ve.
+#
+# O servico tem de ser do tipo Docker. Foi essa a causa do build falhado:
+# estava criado como Node, e o comando "dotnet publish" nao tinha dotnet
+# nenhum para correr.
+
+services:
+  - type: web
+    name: mybiome
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+
+      # A ligacao vem da base aqui em baixo. O Render escreve o endereco
+      # completo; a aplicacao converte-o para o formato do Npgsql.
+      - key: ConnectionStrings__DefaultConnection
+        fromDatabase:
+          name: mybiome-base
+          property: connectionString
+
+      # A password do administrador. O generateValue faz o Render inventar
+      # uma e guarda-la; le-se no painel, em Environment. Sem esta variavel
+      # a aplicacao recusa arrancar de proposito, para nao ficar na internet
+      # um administrador com uma password escrita no codigo.
+      - key: SeedAdmin__Password
+        generateValue: true
+
+      - key: SeedAdmin__Email
+        sync: false
+
+databases:
+  - name: mybiome-base
+    plan: free
+    region: frankfurt
+    databaseName: mybiome
+    user: mybiome

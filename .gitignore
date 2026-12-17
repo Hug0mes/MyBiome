@@ -82,3 +82,7 @@ $RECYCLE.BIN/
 # Segredos locais (nunca versionar)
 appsettings.*.local.json
 secrets.json
+
+# Os dados exportados da base levam emails e hashes de palavras-passe.
+dados.sql
+*.dados.sql

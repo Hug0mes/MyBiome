@@ -9,13 +9,13 @@ namespace MyBiome.Infrastructure
 {
     public class SeedData
     {
-        public static async Task SeedDatabase(DataContext context, UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IConfiguration configuration)
+        public static async Task SeedDatabase(DataContext context, UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IConfiguration configuration, bool emDesenvolvimento)
         {
             // Gera a bd
             context.Database.Migrate();
 
             await SeedRoles(context, roleManager);
-            await SeedUsers(context, userManager, configuration);
+            await SeedUsers(context, userManager, configuration, emDesenvolvimento);
 
             await SeedCategories(context);
             await SeedModel(context);
@@ -38,13 +38,28 @@ namespace MyBiome.Infrastructure
 
         private const string AdminRole = "Admin";
 
-        private static async Task SeedUsers(DataContext context, UserManager<AppUser> userManager, IConfiguration configuration)
+        private static async Task SeedUsers(DataContext context, UserManager<AppUser> userManager, IConfiguration configuration, bool emDesenvolvimento)
         {
             // Email e password do admin vem da configuracao (user-secrets em dev,
-            // variaveis de ambiente em producao). Os valores por omissao servem
-            // apenas para arrancar em desenvolvimento.
+            // variaveis de ambiente em producao).
             string adminEmail = configuration["SeedAdmin:Email"] ?? "admin@mybiome.local";
-            string adminPassword = configuration["SeedAdmin:Password"] ?? "Admin123!";
+            string? adminPassword = configuration["SeedAdmin:Password"];
+
+            // Fora de desenvolvimento nao ha password por omissao. Antes havia,
+            // e bastava publicar o site para ficar na internet um administrador
+            // com uma password que vem escrita no codigo. Mais vale a aplicacao
+            // recusar arrancar e dizer o que falta.
+            if (string.IsNullOrWhiteSpace(adminPassword))
+            {
+                if (!emDesenvolvimento)
+                {
+                    throw new InvalidOperationException(
+                        "Falta a definicao SeedAdmin__Password. Em producao a password " +
+                        "do administrador tem de vir da configuracao; nao ha valor por omissao.");
+                }
+
+                adminPassword = "Admin123!";
+            }
 
             var existing = await userManager.FindByEmailAsync(adminEmail);
 

@@ -552,7 +552,10 @@ namespace MyBiome.Controllers
 
             orders.UserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             orders.OrderStatus = "pending";
-            orders.OrderDate = DateTime.Now;
+            // UTC e nao Now: a coluna e "timestamp with time zone" e o Npgsql
+            // so aceita datas em UTC. Com a hora local, a encomenda nao
+            // chegava a ser gravada.
+            orders.OrderDate = DateTime.UtcNow;
             orders.GrandTotal = contasFinais.GrandTotal;
             orders.DiscountCode = contasFinais.TemDesconto ? contasFinais.DiscountCode : null;
             orders.DiscountAmount = contasFinais.DiscountAmount;

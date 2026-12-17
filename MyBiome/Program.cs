@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
 using MyBiome.Models;
@@ -7,9 +8,13 @@ using NToastNotify;
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- Base de dados ----------
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+// A ligacao vem da configuracao, e em producao de uma variavel de ambiente.
+// O DATABASE_URL e o nome que o Render usa quando se liga a base ao servico.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                       ?? builder.Configuration["DATABASE_URL"];
+
 builder.Services.AddDbContext<DataContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseNpgsql(LigacaoABase.Normalizar(connectionString)));
 
 // ---------- Identity ----------
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
@@ -134,6 +139,14 @@ app.UseRequestLocalization(opcoesDeLingua);
 // As listas de proxies de confianca sao esvaziadas de proposito: por omissao
 // so o localhost e acreditado, e o proxy do Render nao tem endereco fixo. Em
 // Render o unico caminho ate a aplicacao passa por esse proxy.
+var cabecalhosDoProxy = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+cabecalhosDoProxy.KnownNetworks.Clear();
+cabecalhosDoProxy.KnownProxies.Clear();
+app.UseForwardedHeaders(cabecalhosDoProxy);
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
@@ -156,7 +169,7 @@ using (var scope = app.Services.GetRequiredService<IServiceScopeFactory>().Creat
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
     var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
-    await SeedData.SeedDatabase(context, userManager, roleManager, configuration);
+    await SeedData.SeedDatabase(context, userManager, roleManager, configuration, app.Environment.IsDevelopment());
 }
 
 app.Run();

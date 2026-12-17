@@ -16,6 +16,80 @@ A MyBiome é uma loja online dedicada a fornecer uma variedade de plantas de alt
 - **Guia de Cuidados:** Cada planta vem com um guia de cuidados detalhado, para que você saiba exatamente como cuidar dela e garantir que ela cresça e floresça.
 - **Atendimento ao Cliente:** Nossa equipe de atendimento ao cliente está sempre pronta para ajudar. Se você tiver alguma dúvida ou precisar de assistência, entre em contato conosco. Sua satisfação é nossa prioridade.
 
+## Pôr a correr
+
+A loja usa **PostgreSQL**. Deixou de usar SQL Server LocalDB porque o Render,
+onde o site está alojado, não o consegue alcançar: o LocalDB só existe em
+Windows e liga-se por autenticação integrada.
+
+A ligação vem da definição `ConnectionStrings:DefaultConnection`, e aceita as
+duas formas — a do Npgsql (`Host=...;Username=...`) e o endereço que o Render
+entrega (`postgresql://utilizador:senha@maquina/base`).
+
+### Em casa, contra um PostgreSQL local
+
+Esta máquina já tem tudo montado: PostgreSQL 17, uma base `mybiome` e um
+utilizador `mybiome` que é dono dela. A ligação verdadeira está nos
+*user secrets* do projecto, não no `appsettings.json` — esse vai para o
+GitHub e por isso só tem um valor de exemplo.
+
+```
+dotnet run --project MyBiome
+```
+
+Para a montar noutro computador:
+
+```
+psql -U postgres -c "CREATE ROLE mybiome LOGIN PASSWORD 'a-que-escolheres'"
+psql -U postgres -c "CREATE DATABASE mybiome OWNER mybiome ENCODING 'UTF8'"
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=mybiome;Username=mybiome;Password=a-que-escolheres" --project MyBiome
+```
+
+As tabelas são criadas no primeiro arranque, pelas migrações.
+
+### Em casa, contra a base do Render
+
+Dá jeito para não instalar nada. Copia o *External Database URL* do painel do
+Render e põe-no numa variável de ambiente antes de arrancar:
+
+```
+$env:ConnectionStrings__DefaultConnection = "postgresql://..."
+dotnet run --project MyBiome
+```
+
+Atenção: é a base verdadeira do site. O que apagares aqui, apagas lá.
+
+## Publicar no Render
+
+O Render não tem suporte nativo para .NET — só Node, Python, Ruby, Go, Rust e
+Elixir. Um serviço .NET constrói-se sempre a partir de um `Dockerfile`, e é
+por isso que existe um na raiz do repositório.
+
+O serviço tem de ser do tipo **Docker**. Criado como Node, o comando de build
+não encontra o `dotnet` e a publicação falha antes de compilar o que quer que
+seja. O tipo de um serviço não se muda depois de criado: é preciso criar outro.
+
+O `render.yaml` descreve o serviço e a base; em *Blueprints > New Blueprint
+Instance* o Render cria os dois e liga-os.
+
+Variáveis que o serviço precisa:
+
+| Variável | Para quê |
+| --- | --- |
+| `ConnectionStrings__DefaultConnection` | A ligação à base. Vem da base do próprio Render. |
+| `SeedAdmin__Password` | A palavra-passe do primeiro administrador. **Sem ela a aplicação recusa arrancar fora de desenvolvimento**, para não ficar online um admin com a palavra-passe que está no código. |
+| `SeedAdmin__Email` | O email desse administrador. Por omissão `admin@mybiome.local`. |
+
+### O que não sobrevive a uma publicação
+
+O disco do contentor é apagado a cada publicação. As fotografias carregadas
+pelo backoffice ficam em `wwwroot/images/products`, dentro do contentor, e
+desaparecem. Só as imagens que estão no repositório se mantêm. Para guardar
+ficheiros a sério é preciso um disco do Render ou um serviço de armazenamento.
+
+A base de dados gratuita do Render expira 30 dias depois de criada, tem 1 GB e
+não tem cópias de segurança.
+
 ## Como Contribuir
 
 Agradecemos seu interesse em contribuir para o desenvolvimento contínuo da MyBiome. Se você quiser ajudar a melhorar nossa loja online, siga as etapas abaixo:
