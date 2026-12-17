@@ -37,7 +37,7 @@
 				@if (creditos.Count > 0)
 				{
 					<div class="mt-3" style="font-size: 11px; color: #888;">
-						<p class="mb-1">Photographs:</p>
+						<p class="mb-1">@L["Photographs:"]</p>
 						@foreach (var credito in creditos)
 						{
 							<p class="mb-1">@credito</p>
@@ -61,12 +61,12 @@
 					<form asp-controller="Cart" asp-action="Add" method="post" class="d-inline" data-ajax="cart">
 						<input type="hidden" name="id" value="@Model.Id" />
 						<input type="hidden" name="returnUrl" value="@Url.Action("Details", "Products", new { id = Model.Id })" />
-						<button type="submit" class="btn btn-primary btn-sm">Add to cart</button>
+						<button type="submit" class="btn btn-primary btn-sm">@L["Add to cart"]</button>
 					</form>
 				}
 				else
 				{
-					<p class="text-muted mb-2">Out of stock for now.</p>
+					<p class="text-muted mb-2">@L["Out of stock for now."]</p>
 				}
 
 				@* Era um <button> com asp-controller/asp-action, atributos que so

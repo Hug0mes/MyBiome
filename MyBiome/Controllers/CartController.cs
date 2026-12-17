@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
 using MyBiome.Models;
@@ -21,11 +22,14 @@ namespace MyBiome.Controllers
         private const string ChaveDesconto = "Discount";
 
         private readonly DataContext _context;
+
+        private readonly IStringLocalizer<Textos> _textos;
         private readonly IToastNotification _toastNotification;
         private readonly Descontos _descontos;
 
-        public CartController(DataContext context, IToastNotification toastNotification, Descontos descontos)
+        public CartController(DataContext context, IToastNotification toastNotification, Descontos descontos, IStringLocalizer<Textos> textos)
         {
+            _textos = textos;
             _context = context;
             _toastNotification = toastNotification;
             _descontos = descontos;
@@ -203,8 +207,14 @@ namespace MyBiome.Controllers
         /// </summary>
         private bool PedeJson => Pedidos.PedeJson(Request);
 
+        /// <summary>
+        /// O valor como a pagina o escreve. Tem de ser na cultura do pedido,
+        /// nao na invariante: em portugues a pagina escreve 20,00 e o JSON
+        /// respondia 20.00, por isso o total trocava de pontuacao assim que
+        /// se mexia numa quantidade.
+        /// </summary>
         private static string Moeda(decimal valor) =>
-            valor.ToString("0.00", CultureInfo.InvariantCulture) + " \u20AC";
+            valor.ToString("0.00", CultureInfo.CurrentCulture) + " \u20AC";
 
         /// <param name="produtoId">
         /// A linha que mexeu, para a pagina saber qual actualizar. Null
@@ -445,7 +455,11 @@ namespace MyBiome.Controllers
             if (!resultado.Vale)
             {
                 GravarCodigo(null);
-                return await Responder(carrinho, null, "erro", resultado.Erro);
+
+                // O servico devolve a frase em ingles, que tambem e a chave da
+                // traducao: e aqui, ja com o pedido em maos, que se sabe em que
+                // lingua o cliente esta a ver o site.
+                return await Responder(carrinho, null, "erro", _textos[resultado.Erro!]);
             }
 
             GravarCodigo(resultado.Codigo!.Code);
@@ -453,7 +467,8 @@ namespace MyBiome.Controllers
             decimal valor = Descontos.Valor(carrinho.Sum(x => x.Total), resultado.Codigo);
 
             return await Responder(carrinho, null, "ok",
-                $"Code {resultado.Codigo.Code} applied: {resultado.Codigo.Percent}% off, {Moeda(valor)} less.");
+                string.Format(_textos["Code {0} applied: {1}% off, {2} less."],
+                    resultado.Codigo.Code, resultado.Codigo.Percent, Moeda(valor)));
         }
 
         [HttpPost]
@@ -480,7 +495,7 @@ namespace MyBiome.Controllers
             // encomenda de zero euros sem uma unica linha.
             if (carrinho.Count == 0)
             {
-                _toastNotification.AddWarningToastMessage("Your cart is empty.");
+                _toastNotification.AddWarningToastMessage(_textos["Your cart is empty."]);
                 return RedirectToAction(nameof(Index));
             }
 
@@ -507,7 +522,7 @@ namespace MyBiome.Controllers
 
             if (carrinho.Count == 0)
             {
-                _toastNotification.AddWarningToastMessage("Your cart is empty.");
+                _toastNotification.AddWarningToastMessage(_textos["Your cart is empty."]);
                 return RedirectToAction(nameof(Index));
             }
 
@@ -537,7 +552,10 @@ namespace MyBiome.Controllers
 
             orders.UserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             orders.OrderStatus = "pending";
-            orders.OrderDate = DateTime.Now;
+            // UTC e nao Now: a coluna e "timestamp with time zone" e o Npgsql
+            // so aceita datas em UTC. Com a hora local, a encomenda nao
+            // chegava a ser gravada.
+            orders.OrderDate = DateTime.UtcNow;
             orders.GrandTotal = contasFinais.GrandTotal;
             orders.DiscountCode = contasFinais.TemDesconto ? contasFinais.DiscountCode : null;
             orders.DiscountAmount = contasFinais.DiscountAmount;

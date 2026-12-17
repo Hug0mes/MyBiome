@@ -8,8 +8,8 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>Gift Cards</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="Index">Home</a> / <strong>Gift Cards</strong></p>
+                <h1>@L["Gift Cards"]</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="Index">@L["Home"]</a> / <strong>@L["Gift Cards"]</strong></p>
             </div>
         </div>
     </div>
@@ -23,37 +23,31 @@
                 <figure class="pagina-figura">
                     <img src="~/images/pages/gift.jpg" alt="Engraving of a potted plant in a decorative box, 1872" class="img-fluid" />
                     <figcaption>
-                        From <em>Window Gardening</em>, 1872 &middot; public domain, via Wikimedia Commons
+                        @L["From <em>Window Gardening</em>, 1872 &middot; public domain, via Wikimedia Commons"]
                     </figcaption>
                 </figure>
             </div>
 
             <div class="col-lg-5 ml-auto">
-                <h2 class="h3 mb-4">Not yet, and we would rather say so</h2>
+                <h2 class="h3 mb-4">@L["Not yet, and we would rather say so"]</h2>
                 <p>
-                    Gift cards need something the shop does not have yet: card
-                    payments. Until money can actually change hands here, a gift
-                    card would be a promise with nothing behind it.
+                    @L["Gift cards need something the shop does not have yet: card payments. Until money can actually change hands here, a gift card would be a promise with nothing behind it."]
                 </p>
                 <p>
-                    So this page is honest instead of pretty. It will change when
-                    payments do.
+                    @L["So this page is honest instead of pretty. It will change when payments do."]
                 </p>
 
-                <h3 class="h6 text-uppercase mt-5 mb-3">What works today</h3>
+                <h3 class="h6 text-uppercase mt-5 mb-3">@L["What works today"]</h3>
                 <p>
-                    You can send a plant straight to someone. Put their address as
-                    the delivery address, say so in the order notes, and we leave
-                    the price off the packing slip and write your message on a card.
+                    @L["You can send a plant straight to someone. Put their address as the delivery address, say so in the order notes, and we leave the price off the packing slip and write your message on a card."]
                 </p>
                 <p class="mb-4">
-                    If you want us to post it on a particular day, tell us and we
-                    will hold it.
+                    @L["If you want us to post it on a particular day, tell us and we will hold it."]
                 </p>
 
                 <p class="mb-0">
-                    <a asp-controller="Products" asp-action="ListProducts" class="btn btn-black btn-sm">Pick a plant</a>
-                    <a asp-action="Contact" class="btn btn-outline-black btn-sm">Ask us first</a>
+                    <a asp-controller="Products" asp-action="ListProducts" class="btn btn-black btn-sm">@L["Pick a plant"]</a>
+                    <a asp-action="Contact" class="btn btn-outline-black btn-sm">@L["Ask us first"]</a>
                 </p>
             </div>
 

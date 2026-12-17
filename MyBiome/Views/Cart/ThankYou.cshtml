@@ -14,21 +14,21 @@
                     </svg>
                 </span>
 
-                <h2 class="display-3 text-black">Thank you!</h2>
+                <h2 class="display-3 text-black">@L["Thank you!"]</h2>
 
                 @if (orderId.HasValue)
                 {
-                    <p class="lead mb-5">Order <strong>#@orderId</strong> has been placed.</p>
+                    <p class="lead mb-5">@L["Order"] <strong>#@orderId</strong> @L["has been placed."]</p>
                 }
                 else
                 {
-                    <p class="lead mb-5">Your order has been placed.</p>
+                    <p class="lead mb-5">@L["Your order has been placed."]</p>
                 }
 
                 <p>
-                    <a asp-controller="Products" asp-action="ListProducts" class="btn btn-sm btn-outline-black">Back to the shop</a>
-                    <a asp-controller="Order" asp-action="Index" class="btn btn-sm btn-outline-black">My orders</a>
-                    <a asp-controller="MyGarden" asp-action="Index" class="btn btn-sm btn-outline-black">My garden</a>
+                    <a asp-controller="Products" asp-action="ListProducts" class="btn btn-sm btn-outline-black">@L["Back to the shop"]</a>
+                    <a asp-controller="Order" asp-action="Index" class="btn btn-sm btn-outline-black">@L["My orders"]</a>
+                    <a asp-controller="MyGarden" asp-action="Index" class="btn btn-sm btn-outline-black">@L["My garden"]</a>
                 </p>
             </div>
         </div>

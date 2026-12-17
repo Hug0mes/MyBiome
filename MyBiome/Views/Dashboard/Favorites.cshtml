@@ -5,7 +5,7 @@
 }
 
 <div class="container">
-    <h1 class="text-center my-5">My favourites</h1>
+    <h1 class="text-center my-5">@L["My favourites"]</h1>
 
     <div class="row">
         @if (Model.Count > 0)
@@ -23,7 +23,7 @@
                             <p class="card-text">@product.Price.ToString("0.00") &euro;</p>
 
                             <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id"
-                               class="btn btn-primary btn-sm">View plant</a>
+                               class="btn btn-primary btn-sm">@L["View plant"]</a>
 
                             @* Era um link para uma pagina de confirmacao em GET.
                                Agora sai daqui mesmo, sem recarregar. *@
@@ -40,8 +40,8 @@
         else
         {
             <div class="col-12 text-center">
-                <p class="text-muted">You have not saved any plants yet.</p>
-                <a href="@Url.Action("ListProducts", "Products")" class="btn btn-black btn-sm">Browse the plants</a>
+                <p class="text-muted">@L["You have not saved any plants yet."]</p>
+                <a href="@Url.Action("ListProducts", "Products")" class="btn btn-black btn-sm">@L["Browse the plants"]</a>
             </div>
         }
     </div>

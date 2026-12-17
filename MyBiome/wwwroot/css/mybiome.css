@@ -600,3 +600,374 @@ a.post-capa:hover img { transform: scale(1.03); }
     .cartao-painel { transition: none; }
     .cartao-painel:hover { transform: none; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Telemovel                                                            */
+/*                                                                      */
+/* O site e visto sobretudo em telemovel, e era onde estava pior. O que */
+/* esta aqui nao e enfeite: sao coisas que estavam partidas num ecra    */
+/* estreito.                                                            */
+/* ------------------------------------------------------------------ */
+
+/* --- cartao do produto -------------------------------------------- */
+
+/* A caixa da fotografia tinha 240 pixeis escritos na tag. Numa coluna
+   de 170, que e o que sobra a 375 de largura, a fotografia saia para
+   fora do cartao. Quadrada e a acompanhar a largura, deixa de sair. */
+.produto-foto {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.produto-foto img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Os dois botoes do cartao tinham 19 pixeis de lado. O dedo mais fino
+   do mundo nao acerta ali: a imagem continua pequena, a area de toque
+   e que cresce. */
+.produto-accoes {
+    position: absolute;
+    top: .25rem;
+    left: .25rem;
+    z-index: 3;
+}
+
+.produto-accoes .content {
+    display: flex;
+    gap: .15rem;
+}
+
+.produto-accao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .82);
+    cursor: pointer;
+    transition: background .15s ease, transform .15s ease;
+}
+
+.produto-accao:hover,
+.produto-accao:focus-visible {
+    background: #fff;
+    transform: scale(1.06);
+}
+
+.produto-accao img {
+    width: 19px;
+    height: 19px;
+    display: block;
+}
+
+.product-item { position: relative; }
+
+@media (max-width: 575.98px) {
+    .product-item .title {
+        font-size: .95rem;
+        line-height: 1.3;
+    }
+
+    .product-item .price { font-size: .9rem; }
+}
+
+/* --- filtro de categorias da loja --------------------------------- */
+
+/* Eram oito categorias uma debaixo da outra. Num telemovel ocupavam o
+   ecra inteiro e so se chegava a primeira planta depois de novecentos
+   pixeis de scroll. Em fila, deslizam de lado e as plantas ficam logo
+   a vista. */
+@media (max-width: 767.98px) {
+    .pl-categories {
+        display: flex;
+        gap: .4rem;
+        overflow-x: auto;
+        padding-bottom: .5rem;
+        margin-bottom: .25rem;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .pl-categories::-webkit-scrollbar { display: none; }
+
+    .pl-categories li { flex: 0 0 auto; }
+
+    /* "li a" e nao so "a": a propria pagina tem um <style> com
+       .pl-categories a, que vem depois desta folha e ganhava o desempate.
+       Era o que fazia o texto nao caber dentro da pastilha. */
+    .pl-categories li a {
+        display: block;
+        padding: .5rem .9rem;
+        border: 1px solid #e3e3e3;
+        border-radius: 999px;
+        white-space: nowrap;
+        font-size: .88rem;
+        color: #3a3a3a;
+    }
+
+    .pl-categories li a.active {
+        background: #3b5d50;
+        border-color: #3b5d50;
+        color: #fff;
+        font-weight: 500;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .produto-accao { transition: none; }
+    .produto-accao:hover, .produto-accao:focus-visible { transform: none; }
+}
+
+/* --- cabecalhos de pagina ------------------------------------------ */
+
+/* A faixa do titulo ocupava um ecra inteiro de telemovel antes de se ver
+   uma unica linha de conteudo. */
+@media (max-width: 767.98px) {
+    /* O cabecalho do site e absoluto e tem 65 pixeis: com menos de
+       cinco rem e meia de folga o titulo ficava por baixo dele. */
+    .page-heading {
+        padding-top: 5.5rem !important;
+        padding-bottom: 2rem !important;
+        min-height: 0 !important;
+        height: auto !important;
+    }
+
+    .page-heading h1 {
+        font-size: 2rem;
+        margin-bottom: .35rem;
+    }
+
+    .page-heading p { margin-bottom: 0 !important; }
+
+    /* A altura nao vinha do padding da faixa: vinha desta linha, que o
+       tema poe alta para o titulo assentar em baixo. Num telemovel sao
+       trezentos pixeis de nada antes do conteudo. */
+    .page-heading .row {
+        min-height: 0 !important;
+        height: auto !important;
+    }
+
+    .untree_co-section {
+        padding-top: 2.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    /* Titulos de acordo com o ecra: o tema usa o mesmo tamanho em todo o
+       lado e num telemovel uma linha de titulo ocupava quatro. */
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.5rem; }
+    .lead { font-size: 1rem; }
+
+    /* As duas colunas do rodape ficavam coladas uma a outra. */
+    .site-footer .widget { margin-bottom: 2rem; }
+
+    /* O botao de voltar ao topo tapava o texto do rodape. */
+    .ao-topo {
+        right: .75rem;
+        bottom: .75rem;
+    }
+}
+
+/* O sitio onde um telemovel mais se queixa: formularios com campo e
+   botao lado a lado, que a 375 pixeis nao cabem. */
+@media (max-width: 575.98px) {
+    .subscribe .d-flex,
+    .desconto-forma .d-flex,
+    .caixa-pesquisa .d-flex {
+        flex-direction: column;
+        gap: .5rem;
+    }
+
+    .subscribe .d-flex > *,
+    .desconto-forma .d-flex > * {
+        width: 100%;
+        margin-left: 0 !important;
+    }
+}
+
+/* --- troca de lingua ---------------------------------------------- */
+
+.troca-lingua {
+    display: inline-block;
+    margin: 0 0 0 .2rem;
+    vertical-align: middle;
+}
+
+.troca-lingua-botao {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 .5rem;
+    border: 1px solid #dcdcdc;
+    border-radius: 999px;
+    background: transparent;
+    font-size: .76rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: #2f2f2f;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+}
+
+.troca-lingua-botao:hover,
+.troca-lingua-botao:focus-visible {
+    background: #f1f6f0;
+    border-color: #3b5d50;
+    color: #3b5d50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .troca-lingua-botao { transition: none; }
+}
+
+/* Abaixo de 992px aparece o burger, encostado a direita por float. A fila
+   de icones passava por baixo dele e o botao da lingua ficava tapado. */
+@media (max-width: 991.98px) {
+    /* A caixa dos icones ocupa a barra toda e centra o que tem dentro, o
+       que punha a lupa por cima do logotipo. Encostados a direita, ficam
+       entre o logotipo e o burger. */
+    .menu-icons {
+        padding-right: 46px;
+        text-align: right;
+    }
+
+    /* O tema poe margens largas entre os icones, pensadas para um ecra de
+       computador. Num telemovel a fila nao cabia e a lupa acabava por cima
+       do logotipo. */
+    .menu-icons > * { margin-left: .85rem !important; margin-right: 0 !important; }
+    .menu-icons > *:first-child { margin-left: 0 !important; }
+
+    /* O tema empurra o carrinho 80px para a esquerda, o que no ecra grande
+       o afasta dos outros. Aqui so o punha por cima da lupa. */
+    .menu-icons .cart {
+        right: 0 !important;
+        left: auto !important;
+    }
+
+    .troca-lingua-botao {
+        min-width: 36px;
+        height: 36px;
+        padding: 0 .35rem;
+        font-size: .7rem;
+    }
+}
+
+/* --- carrinho no telemovel ----------------------------------------- */
+
+/* Seis colunas nao cabem em 375px: a tabela saia do ecra e era preciso
+   arrastar para os lados para ver o preco. Cada linha passa a ser um
+   cartao, com a fotografia a esquerda e o resto arrumado a direita. */
+@media (max-width: 767.98px) {
+    .site-blocks-table table,
+    .site-blocks-table tbody,
+    .site-blocks-table tr,
+    .site-blocks-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .site-blocks-table { overflow: visible; }
+    .site-blocks-table thead { display: none; }
+    .site-blocks-table table { border: 0; margin-bottom: 0; }
+
+    .site-blocks-table tr {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr);
+        grid-template-areas:
+            "foto    nome"
+            "foto    preco"
+            "qtd     qtd"
+            "total   remover";
+        gap: .25rem .9rem;
+        align-items: center;
+        border: 1px solid #ededed;
+        border-radius: 10px;
+        padding: .9rem;
+        margin-bottom: .9rem;
+    }
+
+    /* O tema poe bordas em todas as celulas e 200px de largura na
+       fotografia. Dentro do cartao as bordas sao riscos soltos, e os
+       200px faziam a fotografia passar por cima do nome. */
+    /* O selector e comprido de proposito: o tema tem um
+       ".site-blocks-table tbody tr:first-child td" com !important, e so um
+       selector mais especifico que esse e que lhe ganha. */
+    .site-blocks-table table.table tbody tr td,
+    .site-blocks-table table.table thead tr th {
+        border: 0 !important;
+        padding: 0 !important;
+    }
+
+    .site-blocks-table .product-thumbnail {
+        grid-area: foto;
+        width: 92px !important;
+        min-width: 0 !important;
+    }
+
+    .site-blocks-table .product-thumbnail a { display: block; }
+
+    .site-blocks-table .product-thumbnail img {
+        width: 92px !important;
+        height: 92px;
+        object-fit: contain;
+        background: #f7f7f7;
+        border-radius: 8px;
+    }
+
+    .site-blocks-table .product-name {
+        grid-area: nome;
+        align-self: end;
+        text-align: left !important;
+    }
+
+    .site-blocks-table .product-name h2 {
+        margin-bottom: .15rem;
+        font-size: 1rem;
+        line-height: 1.3;
+        text-align: left !important;
+    }
+
+    .site-blocks-table .product-price {
+        grid-area: preco;
+        align-self: start;
+        color: #6c6c6c;
+        text-align: left !important;
+    }
+    .site-blocks-table .product-quantity { grid-area: qtd; margin-top: .6rem !important; }
+    .site-blocks-table .product-total {
+        grid-area: total;
+        font-weight: 600;
+        text-align: left !important;
+        white-space: nowrap;
+    }
+
+    .site-blocks-table .product-remove {
+        grid-area: remover;
+        text-align: right !important;
+    }
+
+    /* Sem cabecalho de tabela, as celulas precisam de dizer o que sao. */
+    .site-blocks-table .product-price::before,
+    .site-blocks-table .product-total::before {
+        content: attr(data-rotulo) ": ";
+        font-weight: 400;
+        color: #6c6c6c;
+    }
+
+    .site-blocks-table .cart-qty .input-group { max-width: 180px; }
+    .site-blocks-table .cart-qty .js-qty-submit { font-size: .8rem; }
+
+    /* A caixa dos totais ficava a meio do ecra e cortada a direita. */
+    .col-md-6.pl-5 { padding-left: 15px !important; margin-top: 1.5rem; }
+}

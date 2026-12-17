@@ -1,4 +1,4 @@
-/*
+﻿/*
  * As animacoes do site.
  *
  * Regra que se seguiu em todas: pouco e curto. Nada se mexe mais do que uns
@@ -81,32 +81,90 @@
     // ------------------------------------- aparecer ao entrar no ecra
 
     function ligarRevelacoes() {
-        var alvos = document.querySelectorAll('.reveal');
+        var alvos = [].slice.call(document.querySelectorAll('.reveal'));
 
         if (!alvos.length) { return; }
 
-        if (quietoPorFavor || !('IntersectionObserver' in window)) {
+        if (quietoPorFavor) {
             alvos.forEach(function (a) { a.classList.add('visivel'); });
             return;
         }
 
-        var observador = new IntersectionObserver(function (entradas) {
-            entradas.forEach(function (entrada) {
-                if (!entrada.isIntersecting) { return; }
+        // Isto esconde conteudo ate a animacao correr, por isso tem de correr
+        // sempre. Comecou por ser um IntersectionObserver e nao chegava: num
+        // salto instantaneo para o fundo da pagina os elementos passam de
+        // "ainda nao entrou" a "ja saiu por cima" sem nunca intersectarem, e
+        // ficavam invisiveis para sempre. Era o que se via no telemovel, na
+        // seccao antes do rodape.
+        //
+        // Uma passagem simples a cada scroll resolve: olha-se para o que
+        // falta e mostra-se tudo o que ja nao esta abaixo da dobra, tenha
+        // passado por la devagar ou de um salto.
+        var porMostrar = alvos;
+        var ultima = 0;
+
+        function passar() {
+            ultima = Date.now();
+
+            var dobra = window.innerHeight * 0.92;
+            var sobram = [];
+
+            porMostrar.forEach(function (elemento) {
+                if (elemento.getBoundingClientRect().top > dobra) {
+                    sobram.push(elemento);
+                    return;
+                }
 
                 // Um pequeno desfasamento entre vizinhos, para entrarem em
                 // cascata em vez de todos ao mesmo tempo.
-                var atraso = parseInt(entrada.target.getAttribute('data-atraso') || '0', 10);
+                var atraso = parseInt(elemento.getAttribute('data-atraso') || '0', 10);
 
                 window.setTimeout(function () {
-                    entrada.target.classList.add('visivel');
+                    elemento.classList.add('visivel');
                 }, atraso);
-
-                observador.unobserve(entrada.target);
             });
-        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
 
-        alvos.forEach(function (a) { observador.observe(a); });
+            porMostrar = sobram;
+
+            if (!porMostrar.length) {
+                window.removeEventListener('scroll', agendar);
+                window.removeEventListener('resize', agendar);
+            }
+        }
+
+        // Travao a tempo e nao por requestAnimationFrame: o rAF nao corre em
+        // separadores em segundo plano, e um separador que volta a frente
+        // ficava com o texto escondido. Sao meia duzia de rectangulos a
+        // medir, nao vale a pena mais do que isto.
+        function agendar() {
+            if (Date.now() - ultima < 80) { return; }
+
+            passar();
+        }
+
+        window.addEventListener('scroll', agendar, { passive: true });
+        window.addEventListener('resize', agendar);
+
+        passar();
+    }
+
+    // ------------------------------------- botoes que sao mesmo botoes
+
+    // Ha controlos no tema escritos como <a>: a pesquisa, o menu de
+    // telemovel, as setas do carrossel. Tinham href="#", que saltava para o
+    // topo da pagina antes de fazerem o que fazem. Tirado o href deixam de
+    // responder ao teclado, e e isso que se devolve aqui.
+    function ligarBotoesFalsos() {
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') { return; }
+
+            var alvo = e.target;
+
+            if (!alvo || alvo.getAttribute('role') !== 'button' || alvo.tagName !== 'A') { return; }
+
+            e.preventDefault();
+            alvo.click();
+        });
     }
 
     // --------------------------------------------------- voltar ao topo
@@ -133,6 +191,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         ligarRevelacoes();
+        ligarBotoesFalsos();
         ligarBotaoDoTopo();
     });
 })();

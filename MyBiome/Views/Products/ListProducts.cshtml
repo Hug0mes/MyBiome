@@ -12,6 +12,12 @@
 <style>
     .pl-categories a { display: block; padding: .35rem 0; }
     .pl-categories a.active { font-weight: 700; color: #4d7e3e; }
+
+    /* Em telemovel as categorias sao pastilhas em fila (mybiome.css). O
+       negrito de cima fazia o texto da pastilha activa nao caber. */
+    @@media (max-width: 767.98px) {
+        .pl-categories a.active { font-weight: 500; }
+    }
     .pl-grid.loading { opacity: .45; transition: opacity .15s ease; }
     .pl-count { color: #777; font-size: .9rem; }
 </style>
@@ -20,8 +26,8 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>See All</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>See All</strong></p>
+                <h1>@L["See all"]</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="index">@L["Home"]</a> / <strong>@L["See all"]</strong></p>
             </div>
         </div>
     </div>
@@ -38,29 +44,29 @@
 
             <div class="row align-items-center mb-4">
                 <div class="col-lg-3">
-                    <h2 class="mb-3 mb-lg-0">Products</h2>
+                    <h2 class="mb-3 mb-lg-0">@L["Products"]</h2>
                 </div>
 
                 <div class="col-lg-5">
                     <div class="input-group mb-3">
                         <input type="text" id="pl-search" name="searchString" class="form-control custom-input"
-                               placeholder="Search by plant, category or price" value="@termoActual"
+                               placeholder="@L["Search by plant, category or price"]" value="@termoActual"
                                autocomplete="off" />
                         <div class="input-group-append">
-                            <button class="btn btn-outline-secondary" id="pl-submit" type="submit">Procurar</button>
+                            <button class="btn btn-outline-secondary" id="pl-submit" type="submit">@L["Search"]</button>
                         </div>
                     </div>
                 </div>
 
                 <div class="col-lg-4">
                     <div class="d-flex sort align-items-center justify-content-lg-end">
-                        <strong class="mr-3">Sort by:</strong>
+                        <strong class="mr-3">@L["Sort by:"]</strong>
                         <select name="sortOption" id="pl-sort" class="form-control" style="width:auto;">
-                            <option value="1" selected="@(ordemActual == 1)">Newest</option>
-                            <option value="2" selected="@(ordemActual == 2)">Price: low to high</option>
-                            <option value="3" selected="@(ordemActual == 3)">Price: high to low</option>
-                            <option value="4" selected="@(ordemActual == 4)">Name: A-Z</option>
-                            <option value="5" selected="@(ordemActual == 5)">Name: Z-A</option>
+                            <option value="1" selected="@(ordemActual == 1)">@L["Newest"]</option>
+                            <option value="2" selected="@(ordemActual == 2)">@L["Price: low to high"]</option>
+                            <option value="3" selected="@(ordemActual == 3)">@L["Price: high to low"]</option>
+                            <option value="4" selected="@(ordemActual == 4)">@L["Name: A-Z"]</option>
+                            <option value="5" selected="@(ordemActual == 5)">@L["Name: Z-A"]</option>
                         </select>
                     </div>
                 </div>
@@ -73,7 +79,7 @@
                 <ul class="list-unstyled categories pl-categories" id="pl-category-list">
                     <li>
                         <a href="@Url.Action("ListProducts", "Products", new { searchString = termoActual, sortOption = ordemActual })"
-                           data-category="" class="@(categoriaActual == null ? "active" : "")">All categories</a>
+                           data-category="" class="@(categoriaActual == null ? "active" : "")">@L["All categories"]</a>
                     </li>
 
                     @if (Model.Categories != null && Model.Categories.Any())
@@ -96,7 +102,7 @@
                 {
                     <p class="mt-3 mb-0 small">
                         <strong>@(nomeDaSubcategoria ?? "Subcategory")</strong><br />
-                        <a href="@Url.Action("ListProducts", "Products", new { categoryId = categoriaActual, searchString = termoActual, sortOption = ordemActual })">see the whole category</a>
+                        <a href="@Url.Action("ListProducts", "Products", new { categoryId = categoriaActual, searchString = termoActual, sortOption = ordemActual })">@L["see the whole category"]</a>
                     </p>
                 }
 
@@ -120,14 +126,14 @@
                         <h2 class="h3">Latest items</h2>
                     </div>
                     <div class="col-sm-6 carousel-nav text-sm-right">
-                        <a href="#" class="prev js-custom-prev-v2">
+                        <a role="button" tabindex="0" aria-label="Previous" class="prev js-custom-prev-v2">
                             <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-left-circle" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                 <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
                                 <path fill-rule="evenodd" d="M8.354 11.354a.5.5 0 0 0 0-.708L5.707 8l2.647-2.646a.5.5 0 1 0-.708-.708l-3 3a.5.5 0 0 0 0 .708l3 3a.5.5 0 0 0 .708 0z" />
                                 <path fill-rule="evenodd" d="M11.5 8a.5.5 0 0 0-.5-.5H6a.5.5 0 0 0 0 1h5a.5.5 0 0 0 .5-.5z" />
                             </svg>
                         </a>
-                        <a href="#" class="next js-custom-next-v2">
+                        <a role="button" tabindex="0" aria-label="Next" class="next js-custom-next-v2">
                             <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-circle" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                 <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
                                 <path fill-rule="evenodd" d="M7.646 11.354a.5.5 0 0 1 0-.708L10.293 8 7.646 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0z" />
@@ -175,8 +181,8 @@
                                     <path fill-rule="evenodd" d="M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm0 1a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
                                 </svg>
                             </div>
-                            <h3>Worldwide Delivery</h3>
-                            <p>Far far away, behind the word mountains, far from the countries.</p>
+                            <h3>@L["Worldwide Delivery"]</h3>
+                            <p>@L["Mainland Portugal, the islands and the rest of Europe. Packed so the plant travels standing up."]</p>
                         </div>
                     </div>
                     <div class="col-12 col-sm-6 col-md-4 mb-3 mb-md-0">
@@ -188,8 +194,8 @@
                                     <path d="M7.411 8.034a.5.5 0 0 1 .493-.417h.156a.5.5 0 0 1 .492.414l.347 2a.5.5 0 0 1-.493.585h-.835a.5.5 0 0 1-.493-.582l.333-2z" />
                                 </svg>
                             </div>
-                            <h3>Secure Payments</h3>
-                            <p>Far far away, behind the word mountains, far from the countries.</p>
+                            <h3>@L["Secure Payments"]</h3>
+                            <p>@L["Card payments are not live yet. Until they are, we agree the payment with you by email."]</p>
                         </div>
                     </div>
                     <div class="col-12 col-sm-6 col-md-4 mb-3 mb-md-0">
@@ -200,8 +206,8 @@
                                     <path fill-rule="evenodd" d="M7.854.146a.5.5 0 0 0-.708 0l-2.5 2.5a.5.5 0 0 0 0 .708l2.5 2.5a.5.5 0 1 0 .708-.708L5.707 3 7.854.854a.5.5 0 0 0 0-.708z" />
                                 </svg>
                             </div>
-                            <h3>Simple Returns</h3>
-                            <p>Far far away, behind the word mountains, far from the countries.</p>
+                            <h3>@L["Simple Returns"]</h3>
+                            <p>@L["A plant that arrives in a bad way is replaced. No need to post it back."]</p>
                         </div>
                     </div>
                 </div>

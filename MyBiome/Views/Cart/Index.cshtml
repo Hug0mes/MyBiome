@@ -17,8 +17,8 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>Cart</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="Index">Home</a> / <strong>Cart</strong></p>
+                <h1>@L["Cart"]</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="Index">@L["Home"]</a> / <strong>@L["Cart"]</strong></p>
             </div>
         </div>
     </div>
@@ -31,10 +31,10 @@
            vazio sem recarregar, o JavaScript troca-os. *@
         <div class="row" data-cart-empty hidden="@(!vazio)">
             <div class="col-md-8 mx-auto text-center">
-                <h3 class="h4 mb-4">Your cart is empty.</h3>
+                <h3 class="h4 mb-4">@L["Your cart is empty."]</h3>
                 <p>
-                    <a href="@Url.Action("ListProducts", "Products")" class="btn btn-black btn-sm">Browse the plants</a>
-                    <a href="@Url.Action("Index", "PlantFinder")" class="btn btn-outline-black btn-sm">Find your plant</a>
+                    <a href="@Url.Action("ListProducts", "Products")" class="btn btn-black btn-sm">@L["Browse the plants"]</a>
+                    <a href="@Url.Action("Index", "PlantFinder")" class="btn btn-outline-black btn-sm">@L["Find your plant"]</a>
                 </p>
             </div>
         </div>
@@ -46,12 +46,12 @@
                         <table class="table table-bordered">
                             <thead>
                                 <tr>
-                                    <th class="product-thumbnail">Image</th>
-                                    <th class="product-name">Product</th>
-                                    <th class="product-price">Price</th>
-                                    <th class="product-quantity">Quantity</th>
-                                    <th class="product-total">Total</th>
-                                    <th class="product-remove">Remove</th>
+                                    <th class="product-thumbnail">@L["Image"]</th>
+                                    <th class="product-name">@L["Product"]</th>
+                                    <th class="product-price">@L["Price"]</th>
+                                    <th class="product-quantity">@L["Quantity"]</th>
+                                    <th class="product-total">@L["Total"]</th>
+                                    <th class="product-remove">@L["Remove"]</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -73,13 +73,13 @@
                                             </h2>
                                             @if (item.Quantity >= item.Stock)
                                             {
-                                                <small class="text-muted">Last @item.Stock in stock</small>
+                                                <small class="text-muted">@string.Format(L["Last {0} in stock"].Value, item.Stock)</small>
                                             }
                                         </td>
 
-                                        <td>@item.Price.ToString("0.00") &euro;</td>
+                                        <td class="product-price" data-rotulo="@L["Price"]">@item.Price.ToString("0.00") &euro;</td>
 
-                                        <td>
+                                        <td class="product-quantity">
                                             @* Tudo em POST: estes botoes eram links GET, por isso qualquer
                                                coisa que siga links (um pre-carregador do browser, um robot)
                                                mexia no carrinho de quem estava a ver a pagina. *@
@@ -88,7 +88,7 @@
                                                 <div class="input-group">
                                                     <div class="input-group-prepend">
                                                         <button type="submit" formaction="@Url.Action("Decrease")"
-                                                                class="btn btn-outline-black" title="One less">-</button>
+                                                                class="btn btn-outline-black" title="@L["One less"]">-</button>
                                                     </div>
 
                                                     <input type="number" name="quantity" class="form-control text-center"
@@ -96,21 +96,21 @@
 
                                                     <div class="input-group-append">
                                                         <button type="submit" formaction="@Url.Action("Add")" data-cart-more
-                                                                class="btn btn-outline-black" title="One more"
+                                                                class="btn btn-outline-black" title="@L["One more"]"
                                                                 @(item.Quantity >= item.Stock ? "disabled" : "")>+</button>
                                                     </div>
                                                 </div>
 
-                                                <button type="submit" class="btn btn-sm btn-link px-0 js-qty-submit">Update</button>
+                                                <button type="submit" class="btn btn-sm btn-link px-0 js-qty-submit">@L["Update"]</button>
                                             </form>
                                         </td>
 
-                                        <td data-line-total>@item.Total.ToString("0.00") &euro;</td>
+                                        <td class="product-total" data-line-total data-rotulo="@L["Total"]">@item.Total.ToString("0.00") &euro;</td>
 
-                                        <td>
+                                        <td class="product-remove">
                                             <form asp-action="Remove" method="post" data-ajax="cart">
                                                 <input type="hidden" name="id" value="@item.ProductId" />
-                                                <button type="submit" class="btn btn-black btn-sm" title="Remove from cart">X</button>
+                                                <button type="submit" class="btn btn-black btn-sm" title="@L["Remove from cart"]">X</button>
                                             </form>
                                         </td>
                                     </tr>
@@ -125,13 +125,13 @@
                 <div class="col-md-6">
                     <div class="row mb-5">
                         <div class="col-md-6 mb-3 mb-md-0">
-                            <a href="@Url.Action("ListProducts", "Products")" class="btn btn-outline-black btn-sm btn-block">Keep shopping</a>
+                            <a href="@Url.Action("ListProducts", "Products")" class="btn btn-outline-black btn-sm btn-block">@L["Keep shopping"]</a>
                         </div>
                         <div class="col-md-6">
                             @* O Clear existia no controller desde sempre, sem nenhum
                                botao que lhe chamasse. *@
                             <form asp-action="Clear" method="post" data-ajax="cart">
-                                <button type="submit" class="btn btn-outline-black btn-sm btn-block">Empty cart</button>
+                                <button type="submit" class="btn btn-outline-black btn-sm btn-block">@L["Empty cart"]</button>
                             </form>
                         </div>
                     </div>
@@ -142,7 +142,7 @@
                         <div class="col-md-7">
                             <div class="row">
                                 <div class="col-md-12 text-right border-bottom mb-5">
-                                    <h3 class="text-black h4 text-uppercase">Total</h3>
+                                    <h3 class="text-black h4 text-uppercase">@L["Total"]</h3>
                                 </div>
                             </div>
                             @* A caixa do codigo so aparece aqui, no carrinho:
@@ -152,14 +152,14 @@
                                 <div class="col-md-12">
                                     <form asp-action="ApplyDiscount" method="post" data-ajax="cart" class="desconto-forma"
                                           hidden="@Model.TemDesconto">
-                                        <label for="discount-code" class="text-black small text-uppercase">Discount code</label>
+                                        <label for="discount-code" class="text-black small text-uppercase">@L["Discount code"]</label>
                                         <div class="d-flex">
                                             <input type="text" name="code" id="discount-code" class="form-control"
                                                    placeholder="STUDENT15" maxlength="32" autocomplete="off" />
-                                            <button type="submit" class="btn btn-black ml-2">Apply</button>
+                                            <button type="submit" class="btn btn-black ml-2">@L["Apply"]</button>
                                         </div>
                                         <small class="text-muted d-block mt-1">
-                                            Studying? <a asp-controller="Pages" asp-action="StudentDiscount">Get your code</a>.
+                                            @L["Studying?"] <a asp-controller="Pages" asp-action="StudentDiscount">@L["Get your code"]</a>.
                                         </small>
                                     </form>
 
@@ -170,35 +170,35 @@
                                                 Code <strong data-discount-code>@Model.DiscountCode</strong>
                                                 &middot; <span data-discount-percent>@Model.DiscountPercent</span>% off
                                             </span>
-                                            <button type="submit" class="btn btn-link p-0 text-muted small">Remove</button>
+                                            <button type="submit" class="btn btn-link p-0 text-muted small">@L["Remove"]</button>
                                         </div>
                                     </form>
                                 </div>
                             </div>
 
                             <div class="row mb-2">
-                                <div class="col-md-6"><span class="text-black">Subtotal</span></div>
+                                <div class="col-md-6"><span class="text-black">@L["Subtotal"]</span></div>
                                 <div class="col-md-6 text-right">
                                     <span class="text-black" data-cart-subtotal>@Model.Subtotal.ToString("0.00") &euro;</span>
                                 </div>
                             </div>
 
                             <div class="row mb-2" data-discount-line hidden="@(!Model.TemDesconto)">
-                                <div class="col-md-6"><span class="text-success">Discount</span></div>
+                                <div class="col-md-6"><span class="text-success">@L["Discount"]</span></div>
                                 <div class="col-md-6 text-right">
                                     <span class="text-success" data-discount-amount>&minus; @Model.DiscountAmount.ToString("0.00") &euro;</span>
                                 </div>
                             </div>
 
                             <div class="row mb-5 pt-2 border-top">
-                                <div class="col-md-6"><span class="text-black">Total</span></div>
+                                <div class="col-md-6"><span class="text-black">@L["Total"]</span></div>
                                 <div class="col-md-6 text-right">
                                     <strong class="text-black" data-cart-total>@Model.GrandTotal.ToString("0.00") &euro;</strong>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-md-12">
-                                    <a href="@Url.Action("Checkout", "Cart")" class="btn btn-black btn-lg py-3 btn-block">Checkout</a>
+                                    <a href="@Url.Action("Checkout", "Cart")" class="btn btn-black btn-lg py-3 btn-block">@L["Checkout"]</a>
                                 </div>
                             </div>
                         </div>

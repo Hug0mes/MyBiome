@@ -7,8 +7,8 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>My garden</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>My garden</strong></p>
+                <h1>@L["My garden"]</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="index">@L["Home"]</a> / <strong>@L["My garden"]</strong></p>
             </div>
         </div>
     </div>
@@ -21,10 +21,10 @@
         {
             <div class="row justify-content-center">
                 <div class="col-lg-7 text-center">
-                    <h3>No plants here yet</h3>
-                    <p class="lead">As soon as you place your first order, your plants appear on this page with their care notes and a watering calendar.</p>
-                    <a class="btn btn-primary" asp-controller="PlantFinder" asp-action="Index">Find your plant</a>
-                    <a class="btn btn-outline-primary" asp-controller="Products" asp-action="ListProducts">Ver a loja</a>
+                    <h3>@L["No plants here yet"]</h3>
+                    <p class="lead">@L["As soon as you place your first order, your plants appear on this page with their care notes and a watering calendar."]</p>
+                    <a class="btn btn-primary" asp-controller="PlantFinder" asp-action="Index">@L["Find your plant"]</a>
+                    <a class="btn btn-outline-primary" asp-controller="Products" asp-action="ListProducts">@L["Browse the plants"]</a>
                 </div>
             </div>
         }
@@ -36,7 +36,7 @@
                     <div class="col-lg-10">
                         <div class="alert alert-warning mb-0">
                             <strong>@Model.NeedingWater.Count() @(Model.NeedingWater.Count() == 1 ? "plant needs" : "plants need") water.</strong>
-                            They are at the top of the list.
+                            @L["They are at the top of the list."]
                         </div>
                     </div>
                 </div>
@@ -67,7 +67,7 @@
                                                 </h4>
                                                 @if (plant.BoughtOn.HasValue)
                                                 {
-                                                    <p class="text-muted small mb-2">Bought on @plant.BoughtOn.Value.ToString("dd/MM/yyyy")</p>
+                                                    <p class="text-muted small mb-2">@L["Bought on"] @plant.BoughtOn.Value.ToString("dd/MM/yyyy")</p>
                                                 }
                                             </div>
 
@@ -78,19 +78,19 @@
 
                                         <div class="row mt-2 mb-3">
                                             <div class="col-sm-4">
-                                                <small class="text-muted d-block">Light</small>
+                                                <small class="text-muted d-block">@L["Light"]</small>
                                                 @PlantCareText.Describe(plant.Product.Light)
                                             </div>
                                             <div class="col-sm-4">
-                                                <small class="text-muted d-block">Watering</small>
+                                                <small class="text-muted d-block">@L["Watering"]</small>
                                                 @PlantCareText.DescribeWatering(plant.Product.WateringIntervalDays)
                                             </div>
                                             <div class="col-sm-4">
-                                                <small class="text-muted d-block">Care</small>
+                                                <small class="text-muted d-block">@L["Care"]</small>
                                                 @PlantCareText.Describe(plant.Product.Care)
                                                 @if (plant.Product.PetSafe)
                                                 {
-                                                    <span class="badge badge-light text-success border border-success ml-1">Pet safe</span>
+                                                    <span class="badge badge-light text-success border border-success ml-1">@L["Pet safe"]</span>
                                                 }
                                             </div>
                                         </div>
@@ -101,7 +101,7 @@
                                             <form asp-controller="MyGarden" asp-action="Water" method="post" class="d-inline mr-2">
                                                 <input type="hidden" name="productId" value="@plant.Product.Id" />
                                                 <button type="submit" class="btn @(plant.NeedsWaterNow ? "btn-warning" : "btn-outline-secondary")">
-                                                    Watered today
+                                                    @L["Watered today"]
                                                 </button>
                                             </form>
 
@@ -116,7 +116,7 @@
                                             }
                                             else
                                             {
-                                                <small class="text-muted">No watering recorded yet</small>
+                                                <small class="text-muted">@L["No watering recorded yet"]</small>
                                             }
                                         </div>
                                     </div>

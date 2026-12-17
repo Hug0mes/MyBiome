@@ -8,8 +8,8 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>Questions</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="Index">Home</a> / <strong>FAQ</strong></p>
+                <h1>@L["Questions"]</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="Index">@L["Home"]</a> / <strong>@L["Questions"]</strong></p>
             </div>
         </div>
     </div>
@@ -23,96 +23,81 @@
                 <div class="acordeao">
 
                     <details class="acordeao-item" open>
-                        <summary>How does a plant travel without dying?</summary>
+                        <summary>@L["How does a plant travel without dying?"]</summary>
                         <div class="acordeao-corpo">
                             <p>
-                                We take it out of its decorative pot, wrap the root ball so
-                                the soil stays where it belongs, and brace the plant inside
-                                the box so it cannot roll. It travels dark and still for a
-                                couple of days, which plants tolerate better than people do.
+                                @L["We take it out of its decorative pot, wrap the root ball so the soil stays where it belongs, and brace the plant inside the box so it cannot roll. It travels dark and still for a couple of days, which plants tolerate better than people do."]
                             </p>
                             <p class="mb-0">
-                                A few lower leaves may yellow on the way. That is normal and
-                                it recovers. A snapped stem or dry roots is not — tell us.
+                                @L["A few lower leaves may yellow on the way. That is normal and it recovers. A snapped stem or dry roots is not — tell us."]
                             </p>
                         </div>
                     </details>
 
                     <details class="acordeao-item">
-                        <summary>What do I do the day it arrives?</summary>
+                        <summary>@L["What do I do the day it arrives?"]</summary>
                         <div class="acordeao-corpo">
                             <p class="mb-0">
-                                Unbox it, put it somewhere bright but out of direct sun, and
-                                leave it alone for a week. Do not water it straight away
-                                unless the soil is dry, do not repot it, do not feed it. It
-                                has just had a bad week and it needs to sit still.
+                                @L["Unbox it, put it somewhere bright but out of direct sun, and leave it alone for a week. Do not water it straight away unless the soil is dry, do not repot it, do not feed it. It has just had a bad week and it needs to sit still."]
                             </p>
                         </div>
                     </details>
 
                     <details class="acordeao-item">
-                        <summary>I do not know which plant to pick</summary>
+                        <summary>@L["I do not know which plant to pick"]</summary>
                         <div class="acordeao-corpo">
                             <p class="mb-0">
-                                Answer four questions about your light, your watering habits
-                                and your pets, and we will narrow it down:
-                                <a asp-controller="PlantFinder" asp-action="Index">find your plant</a>.
+                                @L["Answer four questions about your light, your watering habits and your pets, and we will narrow it down:"]
+                                <a asp-controller="PlantFinder" asp-action="Index">@L["the plant finder"]</a>.
                             </p>
                         </div>
                     </details>
 
                     <details class="acordeao-item">
-                        <summary>Are your plants safe around cats and dogs?</summary>
+                        <summary>@L["Are your plants safe around cats and dogs?"]</summary>
                         <div class="acordeao-corpo">
                             <p class="mb-0">
-                                Some are, some are not, and every plant page says which.
-                                If you tell the plant finder you have animals, the ones that
-                                are not safe are left out of your results.
+                                @L["Some are, some are not, and every plant page says which. If you tell the plant finder you have animals, the ones that are not safe are left out of your results."]
                             </p>
                         </div>
                     </details>
 
                     <details class="acordeao-item">
-                        <summary>How much is delivery, and how long?</summary>
+                        <summary>@L["How much is delivery, and how long?"]</summary>
                         <div class="acordeao-corpo">
                             <p class="mb-0">
-                                @PoliticaDaLoja.PortesContinente.ToString("0.00") &euro; to mainland Portugal,
-                                free over @PoliticaDaLoja.PortesGratisAPartirDe.ToString("0.00") &euro;,
-                                @PoliticaDaLoja.DiasUteisContinenteMin&ndash;@PoliticaDaLoja.DiasUteisContinenteMax working days.
-                                The islands and the rest of Europe take longer and cost more:
-                                <a asp-action="Shipping">the full table is here</a>.
+                                @PoliticaDaLoja.PortesContinente.ToString("0.00") &euro; @L["to mainland Portugal,"]
+                                @L["free over"] @PoliticaDaLoja.PortesGratisAPartirDe.ToString("0.00") &euro;,
+                                @PoliticaDaLoja.DiasUteisContinenteMin&ndash;@PoliticaDaLoja.DiasUteisContinenteMax @L["working days. The islands and the rest of Europe take longer and cost more:"]
+                                <a asp-action="Shipping">@L["the full table is here"]</a>.
                             </p>
                         </div>
                     </details>
 
                     <details class="acordeao-item">
-                        <summary>Can I send a plant to someone else?</summary>
+                        <summary>@L["Can I send a plant to someone else?"]</summary>
                         <div class="acordeao-corpo">
                             <p class="mb-0">
-                                Yes — put their address as the delivery address and say so in
-                                the order notes, and we will leave the price off the packing
-                                slip.
+                                @L["Yes — put their address as the delivery address and say so in the order notes, and we will leave the price off the packing slip."]
                             </p>
                         </div>
                     </details>
 
                     <details class="acordeao-item">
-                        <summary>My plant is unhappy and I did not buy it from you</summary>
+                        <summary>@L["My plant is unhappy and I did not buy it from you"]</summary>
                         <div class="acordeao-corpo">
                             <p class="mb-0">
-                                Write to us anyway. We would rather answer than watch a plant
-                                die: <a asp-action="Contact">contact us</a>.
+                                @L["Write to us anyway. We would rather answer than watch a plant die:"] <a asp-action="Contact">@L["send us a message"]</a>.
                             </p>
                         </div>
                     </details>
 
                     <details class="acordeao-item">
-                        <summary>Do you have a student discount?</summary>
+                        <summary>@L["Do you have a student discount?"]</summary>
                         <div class="acordeao-corpo">
                             <p class="mb-0">
-                                @PoliticaDaLoja.PercentagemEstudante% off, with a school or
-                                university email address:
-                                <a asp-action="StudentDiscount">get your code</a>.
+                                @PoliticaDaLoja.PercentagemEstudante@L["% off, with a school or university email address:"]
+                                <a asp-action="StudentDiscount">@L["ask for a code"]</a>.
                             </p>
                         </div>
                     </details>
@@ -120,7 +105,7 @@
                 </div>
 
                 <p class="text-center text-muted mt-5 mb-0">
-                    Not here? <a asp-action="Contact">Ask us</a>.
+                    @L["Not here?"] <a asp-action="Contact">@L["Ask us"]</a>.
                 </p>
 
             </div>

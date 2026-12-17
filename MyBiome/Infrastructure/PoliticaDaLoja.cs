@@ -1,4 +1,4 @@
-namespace MyBiome.Infrastructure
+﻿namespace MyBiome.Infrastructure
 {
     /// <summary>
     /// Os numeros da loja: prazos, portes, devolucoes, garantia.
@@ -55,5 +55,31 @@ namespace MyBiome.Infrastructure
         public const string Telefone = "+351 220 000 000";
         public const string Morada = "Rua das Flores 128, 4050-262 Porto";
         public const string Horario = "Monday to Friday, 9h00 - 18h00";
+
+        /// <summary>
+        /// Os enderecos das redes sociais. Vazios de proposito: nao se
+        /// inventam contas. O rodape so mostra o icone de quem tiver
+        /// endereco aqui, por isso basta preencher a linha para ele
+        /// aparecer, e apaga-la para desaparecer.
+        /// </summary>
+        public const string Facebook = "";
+        public const string Instagram = "";
+        public const string LinkedIn = "";
+        public const string Twitter = "";
+
+        public record Rede(string Nome, string Icone, string Endereco);
+
+        public static IEnumerable<Rede> Redes()
+        {
+            var todas = new[]
+            {
+                new Rede("Facebook", "icon-facebook", Facebook),
+                new Rede("Instagram", "icon-instagram", Instagram),
+                new Rede("LinkedIn", "icon-linkedin", LinkedIn),
+                new Rede("Twitter", "icon-twitter", Twitter)
+            };
+
+            return todas.Where(r => !string.IsNullOrWhiteSpace(r.Endereco));
+        }
     }
 }

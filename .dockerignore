@@ -1,0 +1,13 @@
+# Fora do contexto: sao 13 MB de copias de seguranca e um template de
+# terceiros que nao entram na imagem, e cada MB aqui e tempo de build.
+**/bin/
+**/obj/
+.git/
+.github/
+.vs/
+*.bak
+MyBiome2nd-ficheiros-16dez/
+recources/
+*.dia
+Dockerfile
+.dockerignore
