@@ -59,8 +59,8 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>Find your plant</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>Find your plant</strong></p>
+                <h1>@L["Find your plant"]</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="index">@L["Home"]</a> / <strong>@L["Find your plant"]</strong></p>
             </div>
         </div>
     </div>
@@ -84,22 +84,22 @@
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="light" id="luz1" value="Shade" autocomplete="off">
                                 <label for="luz1">
-                                    <strong>Low light</strong>
-                                    <small>A corner of the room, a bathroom, an inner space</small>
+                                    <strong>@L["Low light"]</strong>
+                                    <small>@L["A corner of the room, a bathroom, an inner space"]</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="light" id="luz2" value="Indirect" autocomplete="off" checked>
                                 <label for="luz2">
-                                    <strong>Indirect light</strong>
-                                    <small>Near a window, but out of direct sun</small>
+                                    <strong>@L["Indirect light"]</strong>
+                                    <small>@L["Near a window, but out of direct sun"]</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="light" id="luz3" value="FullSun" autocomplete="off">
                                 <label for="luz3">
-                                    <strong>Full sun</strong>
-                                    <small>A south-facing sill, a balcony, a terrace</small>
+                                    <strong>@L["Full sun"]</strong>
+                                    <small>@L["A south-facing sill, a balcony, a terrace"]</small>
                                 </label>
                             </div>
                         </div>
@@ -111,22 +111,22 @@
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="watering" id="rega1" value="4" autocomplete="off">
                                 <label for="rega1">
-                                    <strong>Every few days</strong>
-                                    <small>I enjoy looking after them</small>
+                                    <strong>@L["Every few days"]</strong>
+                                    <small>@L["I enjoy looking after them"]</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="watering" id="rega2" value="10" autocomplete="off" checked>
                                 <label for="rega2">
-                                    <strong>Once a week</strong>
-                                    <small>When I remember</small>
+                                    <strong>@L["Once a week"]</strong>
+                                    <small>@L["When I remember"]</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="watering" id="rega3" value="21" autocomplete="off">
                                 <label for="rega3">
-                                    <strong>Rarely</strong>
-                                    <small>Let us be honest: I forget</small>
+                                    <strong>@L["Rarely"]</strong>
+                                    <small>@L["Let us be honest: I forget"]</small>
                                 </label>
                             </div>
                         </div>
@@ -138,15 +138,15 @@
                             <div class="col-md-6 mb-3 pf-option">
                                 <input type="radio" name="pets" id="pets1" value="true" autocomplete="off">
                                 <label for="pets1">
-                                    <strong>Yes</strong>
-                                    <small>Only show me the ones that are not toxic</small>
+                                    <strong>@L["Yes"]</strong>
+                                    <small>@L["Only show me the ones that are not toxic"]</small>
                                 </label>
                             </div>
                             <div class="col-md-6 mb-3 pf-option">
                                 <input type="radio" name="pets" id="pets2" value="false" autocomplete="off" checked>
                                 <label for="pets2">
                                     <strong>No</strong>
-                                    <small>No restrictions</small>
+                                    <small>@L["No restrictions"]</small>
                                 </label>
                             </div>
                         </div>
@@ -158,29 +158,29 @@
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="experience" id="exp1" value="Easy" autocomplete="off" checked>
                                 <label for="exp1">
-                                    <strong>This is my first</strong>
-                                    <small>I want one that forgives mistakes</small>
+                                    <strong>@L["This is my first"]</strong>
+                                    <small>@L["I want one that forgives mistakes"]</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="experience" id="exp2" value="Medium" autocomplete="off">
                                 <label for="exp2">
-                                    <strong>I already have a few</strong>
-                                    <small>I manage well enough</small>
+                                    <strong>@L["I already have a few"]</strong>
+                                    <small>@L["I manage well enough"]</small>
                                 </label>
                             </div>
                             <div class="col-md-4 mb-3 pf-option">
                                 <input type="radio" name="experience" id="exp3" value="Hard" autocomplete="off">
                                 <label for="exp3">
-                                    <strong>I have a green thumb</strong>
-                                    <small>I will take a challenge</small>
+                                    <strong>@L["I have a green thumb"]</strong>
+                                    <small>@L["I will take a challenge"]</small>
                                 </label>
                             </div>
                         </div>
                     </div>
 
                     <div class="text-center">
-                        <button type="submit" class="btn btn-primary btn-lg px-5">Show me my plants</button>
+                        <button type="submit" class="btn btn-primary btn-lg px-5">@L["Show me my plants"]</button>
                     </div>
 
                 </div>

@@ -8,3 +8,9 @@
 @using MyBiome.Areas.Identity
 @using MyBiome.Areas.Identity.Pages
 @using MyBiome.Areas.Identity.Pages.Account.Manage
+
+@using Microsoft.AspNetCore.Mvc.Localization
+@* O L fica disponivel em todas as vistas. A chave de cada texto e a frase
+   em ingles: sem traducao devolve a propria chave, por isso o ingles nao
+   precisa de ficheiro nenhum. *@
+@inject IHtmlLocalizer<Textos> L

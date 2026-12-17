@@ -39,7 +39,7 @@
 
 	<div class="search-form" id="search-form">
 		<form action="">
-			<input type="search" class="form-control" placeholder="Enter keyword to search for a plant...">
+			<input type="search" class="form-control" placeholder="@L["Enter keyword to search for a plant..."]">
 			<button class="button">
 				<svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
 					<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>
@@ -71,30 +71,34 @@
 
 			<div class="container position-relative">
 				<div class="site-navigation text-center dark">
-					<a onclick="imageClicked()" class="logo menu-absolute m-0">
+					@* Era um <a> sem href que so contava cliques: nove levavam a
+					   uma pagina de brincadeira. Carregar no nome nao fazia nada,
+					   que e a primeira coisa que toda a gente tenta. A brincadeira
+					   mudou-se para o nome no rodape. *@
+					<a asp-controller="Home" asp-action="Index" class="logo menu-absolute m-0">
 						MyBiome
 						<span class="text-primary">.</span></a>
 
 					<ul class="js-clone-nav pl-0 d-none d-lg-inline-block site-menu">
-						<li class="active"><a asp-controller="Home" asp-action="index">Home</a></li>
+						<li class="active"><a asp-controller="Home" asp-action="index">@L["Home"]</a></li>
 						<li class="has-children">
-							<a asp-controller="products" asp-action="ListProducts">Shop</a>
+							<a asp-controller="products" asp-action="ListProducts">@L["Shop"]</a>
 							<ul class="dropdown">
-								<li><a asp-controller="products" asp-action="Category">Categories</a></li>
-								<li><a asp-controller="products" asp-action="ListProducts">Se all</a></li>
+								<li><a asp-controller="products" asp-action="Category">@L["Categories"]</a></li>
+								<li><a asp-controller="products" asp-action="ListProducts">@L["See all"]</a></li>
 							
 							</ul>
 						</li>
-						<li><a asp-controller="PlantFinder" asp-action="Index">Find your plant</a></li>
-						<li><a asp-controller="PlantGame" asp-action="Index">Plant of the day</a></li>
-						<li><a asp-controller="Blog" asp-action="Index">News</a></li>
+						<li><a asp-controller="PlantFinder" asp-action="Index">@L["Find your plant"]</a></li>
+						<li><a asp-controller="PlantGame" asp-action="Index">@L["Plant of the day"]</a></li>
+						<li><a asp-controller="Blog" asp-action="Index">@L["News"]</a></li>
 						<li class="has-children">
-							<a asp-controller="Dashboard" asp-action="index"> Dashboard </a>
+							<a asp-controller="Dashboard" asp-action="index"> @L["Dashboard"] </a>
 							<ul class="dropdown">
-								<li><a asp-controller="Dashboard" asp-action="Favorites">Favourites</a></li>
-								<li><a asp-controller="MyGarden" asp-action="Index">My garden</a></li>
-								<li><a asp-controller="Order" asp-action="index">My orders</a></li>
-								<li><a asp-controller="Cart" asp-action="Index">Cart</a></li>
+								<li><a asp-controller="Dashboard" asp-action="Favorites">@L["Favourites"]</a></li>
+								<li><a asp-controller="MyGarden" asp-action="Index">@L["My garden"]</a></li>
+								<li><a asp-controller="Order" asp-action="index">@L["My orders"]</a></li>
+								<li><a asp-controller="Cart" asp-action="Index">@L["Cart"]</a></li>
 								
 							
 							</ul>
@@ -109,7 +113,9 @@
 
 					<div class="menu-icons">
                        
-						<a href="#" class="btn-custom-search" id="btn-search">
+						@* Isto e um botao, nao um link: com href="#" saltava para o
+						   topo da pagina antes de abrir a pesquisa. *@
+						<a role="button" tabindex="0" class="btn-custom-search" id="btn-search">
 							<svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
 								<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>
 								<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>
@@ -130,9 +136,26 @@
 						   ninguem que o chamasse. *@
 						@await Component.InvokeAsync("SmallCart")
 
+						@* Troca de lingua. E um formulario e nao um link porque
+						   grava um cookie: um link daria uma pagina que muda
+						   estado so por ser visitada, e qualquer pre-carregador
+						   do browser trocava a lingua sozinho. *@
+						@{
+							string linguaAgora = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+							string outraLingua = linguaAgora == "pt" ? "en-GB" : "pt-PT";
+							string rotulo = linguaAgora == "pt" ? "EN" : "PT";
+							string titulo = linguaAgora == "pt" ? "Ver o site em ingles" : "Ver o site em portugues";
+						}
+						<form asp-controller="Language" asp-action="Set" method="post" class="troca-lingua">
+							@Html.AntiForgeryToken()
+							<input type="hidden" name="culture" value="@outraLingua" />
+							<input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+							<button type="submit" class="troca-lingua-botao" title="@titulo" lang="@(linguaAgora == "pt" ? "en" : "pt")">@rotulo</button>
+						</form>
+
 					</div>
 
-					<a href="#" class="burger ml-auto float-right site-menu-toggle js-menu-toggle d-inline-block d-lg-none" data-toggle="collapse" data-target="#main-navbar">
+					<a role="button" tabindex="0" aria-label="Menu" class="burger ml-auto float-right site-menu-toggle js-menu-toggle d-inline-block d-lg-none" data-toggle="collapse" data-target="#main-navbar">
 						<span></span>
 					</a>
 
@@ -154,21 +177,21 @@
 			<div class="row justify-content-between">
 				<div class="col-lg-5">
 					<div class="widget mb-4">
-						<h3 class="mb-2">About MyBiome</h3>
-						<p>We offer a wide selection of plants to bring life to your home. Our plants are carefully selected to bring a vibrant splash of color and beauty to your living space. Thank you for choosing MyBiome. We look forward to helping you bring life to your home. </p>
+						<h3 class="mb-2">@L["About MyBiome"]</h3>
+						<p>@L["We grow what we sell, in a greenhouse outside Porto, and we only list a plant once we have kept it alive through a winter ourselves."]</p>
 					</div>
 					<div class="widget">
-						<h3>Join our mailing list and receive exclusives</h3>
+						<h3>@L["Join our mailing list and receive exclusives"]</h3>
 						@* Tinha action="#" e nunca gravou nada, apesar de a tabela
 						   dos inscritos existir na base ha meses. *@
 						<form asp-controller="Pages" asp-action="Subscribe" method="post" class="subscribe">
 							@Html.AntiForgeryToken()
 							<input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
 							<div class="d-flex">
-								<label for="subscribe-email" class="sr-only">Email address</label>
+								<label for="subscribe-email" class="sr-only">@L["Email address"]</label>
 								<input type="email" name="email" id="subscribe-email" class="form-control"
-									   placeholder="Email address" required autocomplete="email" />
-								<input type="submit" class="btn btn-black" value="Subscribe">
+									   placeholder="@L["Email address"]" required autocomplete="email" />
+								<input type="submit" class="btn btn-black" value="@L["Subscribe"]">
 							</div>
 						</form>
 
@@ -177,13 +200,13 @@
 				</div>
 				<div class="col-lg-2">
 					<div class="widget">
-						<h3>Help</h3>
+						<h3>@L["Help"]</h3>
 						<ul class="list-unstyled">
-							<li><a asp-controller="Pages" asp-action="Contact">Contact us</a></li>
-							<li><a asp-controller="Dashboard" asp-action="Index">Account</a></li>
-							<li><a asp-controller="Pages" asp-action="Shipping" asp-fragment="shipping">Shipping</a></li>
-							<li><a asp-controller="Pages" asp-action="Shipping" asp-fragment="returns">Returns</a></li>
-							<li><a asp-controller="Pages" asp-action="Faq">FAQ</a></li>
+							<li><a asp-controller="Pages" asp-action="Contact">@L["Contact us"]</a></li>
+							<li><a asp-controller="Dashboard" asp-action="Index">@L["Account"]</a></li>
+							<li><a asp-controller="Pages" asp-action="Shipping" asp-fragment="shipping">@L["Shipping"]</a></li>
+							<li><a asp-controller="Pages" asp-action="Shipping" asp-fragment="returns">@L["Returns"]</a></li>
+							<li><a asp-controller="Pages" asp-action="Faq">@L["FAQ"]</a></li>
 						</ul>
 					</div>
 				</div>
@@ -191,24 +214,24 @@
 					<div class="widget">
 						@* Press, Careers e Team sao seccoes do About, nao paginas
 						   proprias: tres paginas quase vazias davam pior impressao. *@
-						<h3>About</h3>
+						<h3>@L["About"]</h3>
 						<ul class="list-unstyled">
-							<li><a asp-controller="Pages" asp-action="About">About us</a></li>
-							<li><a asp-controller="Pages" asp-action="About" asp-fragment="press">Press</a></li>
-							<li><a asp-controller="Pages" asp-action="About" asp-fragment="careers">Careers</a></li>
-							<li><a asp-controller="Pages" asp-action="About" asp-fragment="team">Team</a></li>
-							<li><a asp-controller="Blog" asp-action="Index">News</a></li>
+							<li><a asp-controller="Pages" asp-action="About">@L["About us"]</a></li>
+							<li><a asp-controller="Pages" asp-action="About" asp-fragment="press">@L["Press"]</a></li>
+							<li><a asp-controller="Pages" asp-action="About" asp-fragment="careers">@L["Careers"]</a></li>
+							<li><a asp-controller="Pages" asp-action="About" asp-fragment="team">@L["Team"]</a></li>
+							<li><a asp-controller="Blog" asp-action="Index">@L["News"]</a></li>
 						</ul>
 					</div>
 				</div>
 				<div class="col-lg-2">
 					<div class="widget">
-						<h3>Shop</h3>
+						<h3>@L["Shop"]</h3>
 						<ul class="list-unstyled">
-							<li><a asp-controller="Products" asp-action="ListProducts">Store</a></li>
-							<li><a asp-controller="PlantFinder" asp-action="Index">Find your plant</a></li>
-							<li><a asp-controller="Pages" asp-action="GiftCards">Gift Cards</a></li>
-							<li><a asp-controller="Pages" asp-action="StudentDiscount">Student Discount</a></li>
+							<li><a asp-controller="Products" asp-action="ListProducts">@L["Store"]</a></li>
+							<li><a asp-controller="PlantFinder" asp-action="Index">@L["Find your plant"]</a></li>
+							<li><a asp-controller="Pages" asp-action="GiftCards">@L["Gift Cards"]</a></li>
+							<li><a asp-controller="Pages" asp-action="StudentDiscount">@L["Student discount"]</a></li>
 						</ul>
 					</div>
 				</div>
@@ -218,16 +241,23 @@
 
 			<div class="row mt-5">
 				<div class="col-12 text-center">
+					@* Quatro icones com href="#" que nao iam a lado nenhum. Agora
+					   cada um so aparece se tiver endereco no PoliticaDaLoja: um
+					   icone que nao leva a parte nenhuma e pior do que nenhum. *@
 					<ul class="list-unstyled social">
-						<li><a href="#"><span class="icon-facebook"></span></a></li>
-						<li><a href="#"><span class="icon-instagram"></span></a></li>
-						<li><a href="#"><span class="icon-linkedin"></span></a></li>
-						<li><a href="#"><span class="icon-twitter"></span></a></li>
+						@foreach (var rede in MyBiome.Infrastructure.PoliticaDaLoja.Redes())
+						{
+							<li>
+								<a href="@rede.Endereco" target="_blank" rel="noopener noreferrer"
+								   aria-label="@rede.Nome"><span class="@rede.Icone"></span></a>
+							</li>
+						}
 					</ul>
 				</div>
 				<div class="col-12 text-center copyright">
 					<p>
-						Copyright &copy;<script>document.write(new Date().getFullYear());</script>. MyBiome. All Rights Reserved.
+						Copyright &copy;<script>document.write(new Date().getFullYear());</script>.
+						<span id="mb-ovo" role="presentation">MyBiome</span>. @L["All rights reserved."]
 					</p>
 
 				</div>
@@ -246,15 +276,20 @@
 	</div>
 
 	<script>
-		var clickCount = 0;
+		// A brincadeira dos nove cliques. Estava no logotipo do cabecalho, que
+		// por causa dela nao levava a lado nenhum; aqui no rodape nao esta no
+		// caminho de ninguem.
+		(function () {
+			var alvo = document.getElementById('mb-ovo');
+			if (!alvo) { return; }
 
-		function imageClicked() {
-			clickCount++;
+			var cliques = 0;
 
-			if (clickCount === 9) {
-				window.location.href = "Home/cofcof";
-			}
-		}
+			alvo.addEventListener('click', function () {
+				cliques++;
+				if (cliques === 9) { window.location.href = '@Url.Action("cofcof", "Home")'; }
+			});
+		})();
 	</script>
 
 

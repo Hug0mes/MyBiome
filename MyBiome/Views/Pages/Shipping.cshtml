@@ -1,4 +1,4 @@
-@using MyBiome.Infrastructure
+﻿@using MyBiome.Infrastructure
 
 @{
     ViewData["Title"] = "Shipping & Returns";
@@ -8,8 +8,8 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>Shipping &amp; Returns</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="Index">Home</a> / <strong>Shipping &amp; Returns</strong></p>
+                <h1>@L["Shipping &amp; Returns"]</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="Index">@L["Home"]</a> / <strong>@L["Shipping &amp; Returns"]</strong></p>
             </div>
         </div>
     </div>
@@ -21,36 +21,34 @@
             <div class="col-lg-8 mx-auto">
 
                 <section id="shipping" class="pagina-seccao">
-                    <h2 class="h4 mb-4">Shipping</h2>
+                    <h2 class="h4 mb-4">@L["Shipping"]</h2>
 
                     <p>
-                        Orders leave the greenhouse Monday to Thursday. We do not post
-                        plants on a Friday — a box that sits in a depot over a weekend
-                        is a box with a sad plant in it.
+                        @L["Orders leave the greenhouse Monday to Thursday. We do not post plants on a Friday — a box that sits in a depot over a weekend is a box with a sad plant in it."]
                     </p>
 
                     <div class="table-responsive mb-4">
                         <table class="table tabela-simples">
                             <thead>
                                 <tr>
-                                    <th>Where</th>
-                                    <th>How long</th>
-                                    <th class="text-right">Cost</th>
+                                    <th>@L["Where"]</th>
+                                    <th>@L["How long"]</th>
+                                    <th class="text-right">@L["Cost"]</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>Mainland Portugal</td>
-                                    <td>@PoliticaDaLoja.DiasUteisContinenteMin&ndash;@PoliticaDaLoja.DiasUteisContinenteMax working days</td>
+                                    <td>@L["Mainland Portugal"]</td>
+                                    <td>@PoliticaDaLoja.DiasUteisContinenteMin&ndash;@PoliticaDaLoja.DiasUteisContinenteMax @L["working days"]</td>
                                     <td class="text-right">@PoliticaDaLoja.PortesContinente.ToString("0.00") &euro;</td>
                                 </tr>
                                 <tr>
-                                    <td>Madeira and the Azores</td>
+                                    <td>@L["Madeira and the Azores"]</td>
                                     <td>@PoliticaDaLoja.DiasUteisIlhasMin&ndash;@PoliticaDaLoja.DiasUteisIlhasMax working days</td>
                                     <td class="text-right">@PoliticaDaLoja.PortesIlhas.ToString("0.00") &euro;</td>
                                 </tr>
                                 <tr>
-                                    <td>Rest of Europe</td>
+                                    <td>@L["Rest of Europe"]</td>
                                     <td>@PoliticaDaLoja.DiasUteisEuropaMin&ndash;@PoliticaDaLoja.DiasUteisEuropaMax working days</td>
                                     <td class="text-right">@PoliticaDaLoja.PortesEuropa.ToString("0.00") &euro;</td>
                                 </tr>
@@ -59,55 +57,44 @@
                     </div>
 
                     <p class="destaque-suave">
-                        Delivery is free on mainland Portugal for orders over
+                        @L["Delivery is free on mainland Portugal for orders over"]
                         @PoliticaDaLoja.PortesGratisAPartirDe.ToString("0.00") &euro;.
                     </p>
 
                     <p class="text-muted small mb-0">
-                        In a cold snap or a heatwave we may hold an order back a few
-                        days rather than send a plant into weather that will kill it.
-                        If that happens, we tell you first.
+                        @L["In a cold snap or a heatwave we may hold an order back a few days rather than send a plant into weather that will kill it. If that happens, we tell you first."]
                     </p>
                 </section>
 
                 <section id="returns" class="pagina-seccao">
-                    <h2 class="h4 mb-4">Returns</h2>
+                    <h2 class="h4 mb-4">@L["Returns"]</h2>
 
-                    <h3 class="h6 mb-2">A plant that arrived in a bad way</h3>
+                    <h3 class="h6 mb-2">@L["A plant that arrived in a bad way"]</h3>
                     <p>
-                        Send us a photograph within
-                        @PoliticaDaLoja.DiasParaReclamarPlantaEstragada days of delivery
-                        and we replace the plant or refund it. You do not have to send
-                        anything back — posting a damaged plant across the country helps
-                        nobody.
+                        @L["Send us a photograph within"]
+                        @PoliticaDaLoja.DiasParaReclamarPlantaEstragada @L["days of delivery and we replace the plant or refund it. You do not have to send anything back — posting a damaged plant across the country helps nobody."]
                     </p>
 
-                    <h3 class="h6 mb-2">You changed your mind</h3>
+                    <h3 class="h6 mb-2">@L["You changed your mind"]</h3>
                     <p>
-                        You have @PoliticaDaLoja.DiasParaDevolver days from delivery to
-                        change your mind, with no reason needed. The plant has to come
-                        back alive and in its pot, and return postage is yours. We refund
-                        within 14 days of it reaching us.
+                        @L["You have"] @PoliticaDaLoja.DiasParaDevolver @L["days from delivery to change your mind, with no reason needed. The plant has to come back alive and in its pot, and return postage is yours. We refund within 14 days of it reaching us."]
                     </p>
 
-                    <h3 class="h6 mb-2">The plant died on you</h3>
+                    <h3 class="h6 mb-2">@L["The plant died on you"]</h3>
                     <p>
-                        For @PoliticaDaLoja.DiasDeGarantiaDaPlanta days after it arrives,
-                        if the plant dies, tell us what happened and we will either
-                        replace it or tell you honestly what went wrong. We would rather
-                        you got the second plant right than never came back.
+                        @L["For"] @PoliticaDaLoja.DiasDeGarantiaDaPlanta @L["days after it arrives, if the plant dies, tell us what happened and we will either replace it or tell you honestly what went wrong. We would rather you got the second plant right than never came back."]
                     </p>
 
                     <p class="mb-0">
-                        <a asp-action="Contact" class="btn btn-black btn-sm">Start a return</a>
+                        <a asp-action="Contact" class="btn btn-black btn-sm">@L["Start a return"]</a>
                     </p>
                 </section>
 
                 <section class="pagina-seccao">
-                    <h2 class="h4 mb-4">Tracking your order</h2>
+                    <h2 class="h4 mb-4">@L["Tracking your order"]</h2>
                     <p class="mb-0">
-                        Every order and its status is in
-                        <a asp-controller="Dashboard" asp-action="Index">your account</a>.
+                        @L["Every order and its status is in"]
+                        <a asp-controller="Dashboard" asp-action="Index">@L["your account"]</a>.
                     </p>
                 </section>
 

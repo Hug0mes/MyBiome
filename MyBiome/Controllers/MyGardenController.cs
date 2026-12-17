@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
 using MyBiome.Models;
@@ -17,10 +18,12 @@ namespace MyBiome.Controllers
     public class MyGardenController : Controller
     {
         private readonly DataContext _context;
+        private readonly IStringLocalizer<Textos> _textos;
         private readonly IToastNotification _toastNotification;
 
-        public MyGardenController(DataContext context, IToastNotification toastNotification)
+        public MyGardenController(DataContext context, IToastNotification toastNotification, IStringLocalizer<Textos> textos)
         {
+            _textos = textos;
             _context = context;
             _toastNotification = toastNotification;
         }
@@ -101,7 +104,7 @@ namespace MyBiome.Controllers
 
             await _context.SaveChangesAsync();
 
-            _toastNotification.AddSuccessToastMessage("Watering recorded");
+            _toastNotification.AddSuccessToastMessage(_textos["Watering recorded"]);
 
             return RedirectToAction(nameof(Index));
         }

@@ -60,8 +60,8 @@
     <div class="container">
         <div class="row align-items-end text-center">
             <div class="col-lg-7 mx-auto">
-                <h1>Plant of the day</h1>
-                <p class="mb-4"><a asp-controller="Home" asp-action="index">Home</a> / <strong>Plant of the day</strong></p>
+                <h1>@L["Plant of the day"]</h1>
+                <p class="mb-4"><a asp-controller="Home" asp-action="index">@L["Home"]</a> / <strong>@L["Plant of the day"]</strong></p>
             </div>
         </div>
     </div>
@@ -72,8 +72,8 @@
         <div class="pg-wrap">
 
             <p class="text-center text-muted">
-                Puzzle #@puzzleNumber &middot; @wordLength letters &middot; @maxAttempts tries<br />
-                Today's word comes from a plant we sell. Green: right letter, right place. Yellow: right letter, wrong place.
+                Puzzle #@puzzleNumber &middot; @wordLength @L["letters"] &middot; @maxAttempts @L["tries"]<br />
+                @L["Today's word comes from a plant we sell. Green: right letter, right place. Yellow: right letter, wrong place."]
             </p>
 
             @Html.AntiForgeryToken()

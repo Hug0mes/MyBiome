@@ -40,11 +40,20 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 
 // ---------- MVC, Razor Pages e notificacoes ----------
 // AddMvc() cobre controllers com vistas e Razor Pages (usadas pelo Identity).
-builder.Services.AddMvc().AddNToastNotifyToastr(new ToastrOptions
-{
-    ProgressBar = false,
-    PositionClass = ToastPositions.BottomCenter
-});
+builder.Services.AddMvc()
+    .AddNToastNotifyToastr(new ToastrOptions
+    {
+        ProgressBar = false,
+        PositionClass = ToastPositions.BottomCenter
+    })
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization(opcoes =>
+    {
+        // As mensagens de validacao vao ao mesmo ficheiro que as vistas,
+        // em vez de cada modelo ter o seu.
+        opcoes.DataAnnotationLocalizerProvider = (tipo, fabrica) =>
+            fabrica.Create(typeof(MyBiome.Textos));
+    });
 
 // Sugestao de fotografias de plantas (Wikimedia Commons). O tempo limite
 // e curto de proposito: se a Wikimedia estiver lenta, o backoffice nao fica
@@ -57,6 +66,8 @@ builder.Services.AddMemoryCache();
 builder.Services.AddScoped<PlantPhotoFinder>();
 builder.Services.AddScoped<PhotoLibrary>();
 builder.Services.AddScoped<Descontos>();
+
+builder.Services.AddLocalization(opcoes => opcoes.ResourcesPath = "Resources");
 
 // Quem pode escrever no blog: toda a gente que tenha um papel na casa e nao
 // seja so cliente. Escrito como politica e nao como lista de papeis para que
@@ -87,18 +98,42 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
 }
 
-// O site e em ingles mas as paginas sairam na cultura da maquina: no
-// servidor portugues o carrinho escrevia 44,00 e o JSON da mesma pagina
-// respondia 44.00, trocando a virgula pelo ponto a meio da compra.
-// Uma cultura fixa para toda a gente: mesmos numeros, mesmas datas.
-var cultura = new System.Globalization.CultureInfo("en-GB");
-app.UseRequestLocalization(new Microsoft.AspNetCore.Builder.RequestLocalizationOptions
+// Duas linguas, ingles por omissao. A escolha fica num cookie, por isso
+// aguenta entre visitas e nao suja os enderecos.
+//
+// A cultura ia a boleia da maquina onde o site corria: o carrinho escrevia
+// 44,00 numa pagina cujo JSON respondia 44.00, trocando a virgula pelo ponto
+// a meio da compra. Fixada aqui, os numeros e as datas sao sempre os mesmos.
+var culturas = new List<System.Globalization.CultureInfo>
 {
-    DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(cultura),
-    SupportedCultures = new List<System.Globalization.CultureInfo> { cultura },
-    SupportedUICultures = new List<System.Globalization.CultureInfo> { cultura }
-});
+    new System.Globalization.CultureInfo("en-GB"),
+    new System.Globalization.CultureInfo("pt-PT")
+};
 
+var opcoesDeLingua = new Microsoft.AspNetCore.Builder.RequestLocalizationOptions
+{
+    DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture("en-GB"),
+    SupportedCultures = culturas,
+    SupportedUICultures = culturas
+};
+
+// Fica so o cookie. Sem isto, o Accept-Language do browser mandava: quem
+// tem o telemovel em portugues nunca via o site em ingles, mesmo depois de
+// o escolher, e o botao parecia nao fazer nada.
+opcoesDeLingua.RequestCultureProviders.Clear();
+opcoesDeLingua.RequestCultureProviders.Add(
+    new Microsoft.AspNetCore.Localization.CookieRequestCultureProvider());
+
+app.UseRequestLocalization(opcoesDeLingua);
+
+// Atras do proxy do Render o pedido chega em http, com o X-Forwarded-Proto a
+// dizer que o cliente veio por https. Sem ler esse cabecalho, o
+// UseHttpsRedirection via http, redireccionava para https, o proxy
+// reencaminhava em http outra vez e a pagina entrava em ciclo.
+//
+// As listas de proxies de confianca sao esvaziadas de proposito: por omissao
+// so o localhost e acreditado, e o proxy do Render nao tem endereco fixo. Em
+// Render o unico caminho ate a aplicacao passa por esse proxy.
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 

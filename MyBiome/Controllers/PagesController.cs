@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using Microsoft.EntityFrameworkCore;
 using MyBiome.Infrastructure;
 using MyBiome.Models;
@@ -19,10 +20,12 @@ namespace MyBiome.Controllers
     public class PagesController : Controller
     {
         private readonly DataContext _context;
+        private readonly IStringLocalizer<Textos> _textos;
         private readonly IToastNotification _toast;
 
-        public PagesController(DataContext context, IToastNotification toast)
+        public PagesController(DataContext context, IToastNotification toast, IStringLocalizer<Textos> textos)
         {
+            _textos = textos;
             _context = context;
             _toast = toast;
         }
@@ -58,7 +61,7 @@ namespace MyBiome.Controllers
             _context.ContactMessages.Add(mensagem);
             await _context.SaveChangesAsync();
 
-            _toast.AddSuccessToastMessage("Thank you. We will get back to you.");
+            _toast.AddSuccessToastMessage(_textos["Thank you. We will get back to you."]);
 
             return RedirectToAction(nameof(Contact));
         }
@@ -193,7 +196,7 @@ namespace MyBiome.Controllers
         {
             if (string.IsNullOrWhiteSpace(email) || !new EmailAddressAttribute().IsValid(email))
             {
-                _toast.AddWarningToastMessage("Please give a valid email address.");
+                _toast.AddWarningToastMessage(_textos["Please give a valid email address."]);
                 return Voltar(returnUrl);
             }
 
@@ -206,7 +209,7 @@ namespace MyBiome.Controllers
             {
                 if (existente.IsActive)
                 {
-                    _toast.AddInfoToastMessage("You are already on the list.");
+                    _toast.AddInfoToastMessage(_textos["You are already on the list."]);
                     return Voltar(returnUrl);
                 }
 
@@ -225,7 +228,7 @@ namespace MyBiome.Controllers
 
             await _context.SaveChangesAsync();
 
-            _toast.AddSuccessToastMessage("You are on the list. Welcome.");
+            _toast.AddSuccessToastMessage(_textos["You are on the list. Welcome."]);
 
             return Voltar(returnUrl);
         }
