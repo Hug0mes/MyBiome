@@ -1,12 +1,17 @@
-# Blueprint do Render: descreve o servico e a base de dados.
+# Blueprint do Render: descreve o servico.
 #
-# Serve para dois fins. Criar tudo de uma vez em Blueprints > New Blueprint
-# Instance, e deixar escrito o que o servico precisa — sem isto, a unica
+# Serve para dois fins. Criar o servico de uma vez em Blueprints > New
+# Blueprint Instance, e deixar escrito o que ele precisa — sem isto, a unica
 # copia da configuracao fica no painel do Render, onde ninguem a ve.
 #
 # O servico tem de ser do tipo Docker. Foi essa a causa do build falhado:
 # estava criado como Node, e o comando "dotnet publish" nao tinha dotnet
 # nenhum para correr.
+#
+# A base de dados nao esta aqui de proposito. A base gratuita do Render
+# expira 30 dias depois de criada e nao tem copias de seguranca; perder a
+# loja ao fim de um mes nao e uma opcao. A base vive no Neon, que e gratuito
+# sem prazo, e esta ligacao entra a mao no painel.
 
 services:
   - type: web
@@ -20,12 +25,11 @@ services:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
 
-      # A ligacao vem da base aqui em baixo. O Render escreve o endereco
-      # completo; a aplicacao converte-o para o formato do Npgsql.
+      # O endereco que o Neon da, copiado tal e qual do painel dele. O
+      # sync: false faz o Render perguntar o valor em vez de o guardar aqui
+      # — leva a password da base dentro, e este ficheiro vai para o GitHub.
       - key: ConnectionStrings__DefaultConnection
-        fromDatabase:
-          name: mybiome-base
-          property: connectionString
+        sync: false
 
       # A password do administrador. O generateValue faz o Render inventar
       # uma e guarda-la; le-se no painel, em Environment. Sem esta variavel
@@ -36,10 +40,3 @@ services:
 
       - key: SeedAdmin__Email
         sync: false
-
-databases:
-  - name: mybiome-base
-    plan: free
-    region: frankfurt
-    databaseName: mybiome
-    user: mybiome

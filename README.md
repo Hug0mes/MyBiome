@@ -47,10 +47,10 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Po
 
 As tabelas são criadas no primeiro arranque, pelas migrações.
 
-### Em casa, contra a base do Render
+### Em casa, contra a base verdadeira
 
-Dá jeito para não instalar nada. Copia o *External Database URL* do painel do
-Render e põe-no numa variável de ambiente antes de arrancar:
+Dá jeito para não instalar nada. Copia a ligação do painel do Neon e põe-na
+numa variável de ambiente antes de arrancar:
 
 ```
 $env:ConnectionStrings__DefaultConnection = "postgresql://..."
@@ -58,6 +58,27 @@ dotnet run --project MyBiome
 ```
 
 Atenção: é a base verdadeira do site. O que apagares aqui, apagas lá.
+
+## A base de dados fica no Neon
+
+O site está no Render mas a base não, e isso é de propósito: a base gratuita
+do Render **expira 30 dias depois de criada**. O [Neon](https://neon.com) dá
+PostgreSQL gratuito sem prazo e sem cartão — 1 GB, que para 65 produtos e as
+encomendas sobra.
+
+No painel do Neon, em *Connection string*, o endereço tem esta forma:
+
+```
+postgresql://utilizador:senha@ep-qualquer-coisa.eu-central-1.aws.neon.tech/neondb?sslmode=require
+```
+
+Copia-o tal e qual para a variável `ConnectionStrings__DefaultConnection`. A
+aplicação converte-o sozinha para o formato que o Npgsql percebe, e ignora o
+que vem depois do `?`.
+
+A computação do Neon adormece ao fim de 5 minutos parada e acorda sozinha na
+ligação seguinte, o que faz a primeira visita do dia demorar uns segundos a
+mais. O plano gratuito não tem cópias de segurança automáticas.
 
 ## Publicar no Render
 
@@ -69,16 +90,20 @@ O serviço tem de ser do tipo **Docker**. Criado como Node, o comando de build
 não encontra o `dotnet` e a publicação falha antes de compilar o que quer que
 seja. O tipo de um serviço não se muda depois de criado: é preciso criar outro.
 
-O `render.yaml` descreve o serviço e a base; em *Blueprints > New Blueprint
-Instance* o Render cria os dois e liga-os.
+O `render.yaml` descreve o serviço; em *Blueprints > New Blueprint Instance* o
+Render cria-o e pergunta os valores que faltam.
 
 Variáveis que o serviço precisa:
 
 | Variável | Para quê |
 | --- | --- |
-| `ConnectionStrings__DefaultConnection` | A ligação à base. Vem da base do próprio Render. |
+| `ConnectionStrings__DefaultConnection` | A ligação à base do Neon, copiada do painel dele. |
 | `SeedAdmin__Password` | A palavra-passe do primeiro administrador. **Sem ela a aplicação recusa arrancar fora de desenvolvimento**, para não ficar online um admin com a palavra-passe que está no código. |
 | `SeedAdmin__Email` | O email desse administrador. Por omissão `admin@mybiome.local`. |
+
+Nada de `PORT`: o Render define-a sozinho e o `Dockerfile` lê-a no arranque.
+Fixada à mão, o site arranca numa porta que o Render não está a ouvir e a
+publicação fica *unhealthy* sem erro visível.
 
 ### O que não sobrevive a uma publicação
 
@@ -87,8 +112,7 @@ pelo backoffice ficam em `wwwroot/images/products`, dentro do contentor, e
 desaparecem. Só as imagens que estão no repositório se mantêm. Para guardar
 ficheiros a sério é preciso um disco do Render ou um serviço de armazenamento.
 
-A base de dados gratuita do Render expira 30 dias depois de criada, tem 1 GB e
-não tem cópias de segurança.
+A base, essa, sobrevive: está fora do Render.
 
 ## Como Contribuir
 

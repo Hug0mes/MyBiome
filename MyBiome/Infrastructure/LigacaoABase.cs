@@ -31,6 +31,22 @@ namespace MyBiome.Infrastructure
 
             ligacao = ligacao.Trim();
 
+            // O appsettings.json vai para o GitHub, por isso a ligacao que la
+            // esta e so um molde com PASSWORD_AQUI no lugar da password. Sem
+            // este aviso a aplicacao tentava mesmo ligar-se com essa palavra e
+            // morria com "password authentication failed for user", que manda
+            // quem o le procurar o erro na base de dados, onde ele nao esta.
+            if (ligacao.Contains("PASSWORD_AQUI", StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "A ligacao a base ainda e o valor de exemplo do " +
+                    "appsettings.json. A verdadeira nunca entra no repositorio: " +
+                    "em casa poe-a nos user secrets com\n" +
+                    "  dotnet user-secrets set \"ConnectionStrings:DefaultConnection\" \"...\" --project MyBiome\n" +
+                    "e no Render na variavel de ambiente " +
+                    "ConnectionStrings__DefaultConnection.");
+            }
+
             bool eEndereco = ligacao.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase)
                           || ligacao.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase);
 
