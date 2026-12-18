@@ -971,3 +971,175 @@ a.post-capa:hover img { transform: scale(1.03); }
     /* A caixa dos totais ficava a meio do ecra e cortada a direita. */
     .col-md-6.pl-5 { padding-left: 15px !important; margin-top: 1.5rem; }
 }
+
+/* 9. Assistente da loja -------------------------------------------------- */
+/* Pensado para o telemovel primeiro: a 375px o painel ocupa a largura toda
+   menos as margens, e so a partir dos 420px e que encolhe para o canto. */
+
+.mb-assistente {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1040;
+}
+
+.mb-assistente-abrir {
+    display: block;
+    min-width: 64px;
+    padding: .7rem 1.1rem;
+    border: 0;
+    border-radius: 2rem;
+    background: #3b5d50;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+    cursor: pointer;
+    transition: transform .2s ease, background .2s ease;
+}
+
+.mb-assistente-abrir:hover,
+.mb-assistente-abrir:focus {
+    background: #4d7e3e;
+    transform: translateY(-2px);
+}
+
+.mb-assistente-painel {
+    position: fixed;
+    right: 1rem;
+    left: 1rem;
+    bottom: 4.6rem;
+    margin-left: auto;
+    max-width: 360px;
+    max-height: min(70vh, 32rem);
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #e4e2d9;
+    border-radius: .6rem;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, .18);
+    overflow: hidden;
+}
+
+.mb-assistente-painel[hidden] { display: none; }
+
+.mb-assistente-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .7rem .9rem;
+    background: #f7f9f7;
+    border-bottom: 1px solid #ebe9e2;
+}
+
+.mb-assistente-cabecalho h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #3b5d50;
+}
+
+.mb-assistente-fechar {
+    border: 0;
+    background: none;
+    font-size: 22px;
+    line-height: 1;
+    color: #8a8a84;
+    cursor: pointer;
+}
+
+.mb-assistente-conversa {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: .9rem;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.mb-assistente-linha { margin-bottom: .9rem; }
+.mb-assistente-linha p { margin: 0 0 .3rem; }
+
+.mb-assistente-dele p {
+    padding: .55rem .75rem;
+    background: #f7f9f7;
+    border-left: 3px solid #cfd8c4;
+    border-radius: .3rem;
+    color: #2f2f2b;
+}
+
+.mb-assistente-meu {
+    text-align: right;
+}
+
+.mb-assistente-meu p {
+    display: inline-block;
+    padding: .45rem .75rem;
+    background: #3b5d50;
+    border-radius: .9rem;
+    color: #fff;
+}
+
+.mb-assistente-ligacao {
+    display: inline-block;
+    margin-top: .35rem;
+    font-size: 13px;
+    font-weight: 700;
+    color: #4d7e3e;
+    text-decoration: underline;
+}
+
+.mb-assistente-sugestoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-top: .6rem;
+}
+
+.mb-assistente-sugestoes button {
+    padding: .35rem .7rem;
+    border: 1px solid #cfd8c4;
+    border-radius: 1rem;
+    background: #fff;
+    font-size: 13px;
+    color: #3b5d50;
+    cursor: pointer;
+}
+
+.mb-assistente-sugestoes button:hover,
+.mb-assistente-sugestoes button:focus {
+    background: #f0f4ee;
+}
+
+.mb-assistente-forma {
+    display: flex;
+    gap: .4rem;
+    padding: .6rem;
+    border-top: 1px solid #ebe9e2;
+}
+
+.mb-assistente-forma input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: .5rem .7rem;
+    border: 1px solid #e4e2d9;
+    border-radius: .3rem;
+    font-size: 14px;
+}
+
+.mb-assistente-forma button {
+    flex: 0 0 auto;
+    padding: .5rem .9rem;
+    border: 0;
+    border-radius: .3rem;
+    background: #4d7e3e;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 419px) {
+    /* No telemovel o painel sobe mais, para o teclado nao o tapar todo. */
+    .mb-assistente-painel { bottom: 4.2rem; max-height: 68vh; }
+}

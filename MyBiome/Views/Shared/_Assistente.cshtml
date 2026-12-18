@@ -1,0 +1,46 @@
+@*
+    A janela de conversa, no canto. Botoes primeiro: as cinco perguntas que
+    as pessoas fazem mesmo estao ali para carregar, e escrever e o caminho
+    de quem quer, nao o unico.
+
+    O token vai no formulario porque o pedido e POST: sem ele o pedido e
+    recusado, e assim nenhuma outra pagina pode fazer perguntas em nome de
+    quem esta autenticado aqui.
+*@
+<div class="mb-assistente" id="mbAssistente" data-url="@Url.Action("Ask", "Assistant")"
+     data-erro="@L["I could not reach the shop just now. Try again in a moment."]">
+
+    <button type="button"
+            class="mb-assistente-abrir"
+            id="mbAssistenteAbrir"
+            aria-expanded="false"
+            aria-controls="mbAssistentePainel"
+            aria-label="@L["Open the shop assistant"]">
+        <span aria-hidden="true">@L["Ask"]</span>
+    </button>
+
+    <section class="mb-assistente-painel" id="mbAssistentePainel" hidden aria-label="@L["Shop assistant"]">
+
+        <header class="mb-assistente-cabecalho">
+            <h2>@L["Shop assistant"]</h2>
+            <button type="button" class="mb-assistente-fechar" id="mbAssistenteFechar" aria-label="@L["Close"]">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </header>
+
+        <div class="mb-assistente-conversa" id="mbAssistenteConversa" role="log" aria-live="polite"></div>
+
+        <form class="mb-assistente-forma" id="mbAssistenteForma">
+            @Html.AntiForgeryToken()
+            <label class="sr-only" for="mbAssistenteTexto">@L["Write your question"]</label>
+            <input type="text"
+                   id="mbAssistenteTexto"
+                   name="texto"
+                   maxlength="200"
+                   autocomplete="off"
+                   placeholder="@L["Write your question"]">
+            <button type="submit">@L["Send"]</button>
+        </form>
+
+    </section>
+</div>

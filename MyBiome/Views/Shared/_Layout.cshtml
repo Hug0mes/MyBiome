@@ -268,6 +268,8 @@
 	
 	<button type="button" class="ao-topo" title="Voltar ao topo" aria-label="Voltar ao topo">&uarr;</button>
 
+	@await Html.PartialAsync("_Assistente")
+
 	<div id="overlayer"></div>
 	<div class="loader">
 		<div class="spinner-border" role="status">
@@ -315,6 +317,7 @@
 
 	<script src="~/js/mybiome-loja.js" asp-append-version="true"></script>
 	<script src="~/js/mybiome-anim.js" asp-append-version="true"></script>
+	<script src="~/js/mybiome-assistente.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 	@await Component.InvokeAsync("NToastNotify")

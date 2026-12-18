@@ -1003,4 +1003,154 @@
   <data name="— tell us what you have grown, not where you studied." xml:space="preserve">
     <value>— conta-nos o que já cultivaste, não onde estudaste.</value>
   </data>
+  <data name="I read the shop, I do not guess. Start with one of these." xml:space="preserve">
+    <value>Leio a loja, não adivinho. Começa por uma destas.</value>
+  </data>
+  <data name="Your orders are behind your account. Sign in and I will read them to you." xml:space="preserve">
+    <value>As tuas encomendas estão atrás da tua conta. Entra e leio-as contigo.</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Entrar</value>
+  </data>
+  <data name="No orders yet. The catalogue is there, and it is in no hurry." xml:space="preserve">
+    <value>Ainda não há encomendas. O catálogo está ali, e não tem pressa.</value>
+  </data>
+  <data name="Order #{0}, {1}, {2} €. Status: {3}." xml:space="preserve">
+    <value>Encomenda #{0}, {1}, {2} €. Estado: {3}.</value>
+  </data>
+  <data name="no date" xml:space="preserve">
+    <value>sem data</value>
+  </data>
+  <data name="pending" xml:space="preserve">
+    <value>pendente</value>
+  </data>
+  <data name="Mainland deliveries take {0} to {1} working days once they leave us." xml:space="preserve">
+    <value>Para o continente são {0} a {1} dias úteis depois de sair daqui.</value>
+  </data>
+  <data name="All my orders" xml:space="preserve">
+    <value>Todas as minhas encomendas</value>
+  </data>
+  <data name="Your garden is behind your account. Sign in and I will tell you what is thirsty." xml:space="preserve">
+    <value>O teu jardim está atrás da tua conta. Entra e digo-te quem tem sede.</value>
+  </data>
+  <data name="Nothing to water: no plants bought yet. The easiest garden of all." xml:space="preserve">
+    <value>Nada para regar: ainda não compraste plantas. O jardim mais fácil de todos.</value>
+  </data>
+  <data name="{0} is asking for water today. The rest can wait." xml:space="preserve">
+    <value>A {0} pede água hoje. As outras podem esperar.</value>
+  </data>
+  <data name="Open my garden" xml:space="preserve">
+    <value>Abrir o meu jardim</value>
+  </data>
+  <data name="{0} plants are asking for water today: {1}." xml:space="preserve">
+    <value>{0} plantas pedem água hoje: {1}.</value>
+  </data>
+  <data name="Nothing today. Next is {0}, in {1} days." xml:space="preserve">
+    <value>Hoje nada. A próxima é a {0}, daqui a {1} dias.</value>
+  </data>
+  <data name="{0} € to mainland Portugal, {1} € to the islands, {2} € to the rest of Europe. Above {3} € you pay nothing." xml:space="preserve">
+    <value>{0} € para o continente, {1} € para as ilhas, {2} € para o resto da Europa. Acima de {3} € não pagas nada.</value>
+  </data>
+  <data name="Shipping in full" xml:space="preserve">
+    <value>Os envios ao pormenor</value>
+  </data>
+  <data name="{0} days to send it back, no reason needed. If the plant arrived in a bad way, tell us within {1} days: a plant does not wait." xml:space="preserve">
+    <value>{0} dias para devolver, sem dares explicações. Se a planta chegou mal, diz-nos em {1} dias: uma planta não espera.</value>
+  </data>
+  <data name="Returns in full" xml:space="preserve">
+    <value>As devoluções ao pormenor</value>
+  </data>
+  <data name="{0}% off with a school or university email address. The code lasts {1} days." xml:space="preserve">
+    <value>{0}% com um email de escola ou universidade. O código dura {1} dias.</value>
+  </data>
+  <data name="Get the code" xml:space="preserve">
+    <value>Obter o código</value>
+  </data>
+  <data name="None marked safe around animals right now. Better to say so than to guess." xml:space="preserve">
+    <value>Nenhuma está marcada como segura para animais, de momento. Mais vale dizê-lo do que arriscar.</value>
+  </data>
+  <data name="{0} plants are safe around cats and dogs. {1} are a place to start." xml:space="preserve">
+    <value>{0} plantas são seguras ao pé de gatos e cães. {1} são um bom princípio.</value>
+  </data>
+  <data name="See them all" xml:space="preserve">
+    <value>Ver todas</value>
+  </data>
+  <data name="None marked easy right now." xml:space="preserve">
+    <value>Nenhuma está marcada como fácil, de momento.</value>
+  </data>
+  <data name="{0} plants forgive a forgetful week. {1}, for instance." xml:space="preserve">
+    <value>{0} plantas perdoam uma semana esquecida. {1}, por exemplo.</value>
+  </data>
+  <data name="Answer four questions instead" xml:space="preserve">
+    <value>Responder a quatro perguntas</value>
+  </data>
+  <data name="Nothing here lives in deep shade. Indirect light is the next best thing." xml:space="preserve">
+    <value>Aqui nada vive em sombra fechada. Luz indirecta é o mais perto disso.</value>
+  </data>
+  <data name="{0} plants live where the sun does not reach: {1}." xml:space="preserve">
+    <value>{0} plantas vivem onde o sol não chega: {1}.</value>
+  </data>
+  <data name="shade" xml:space="preserve">
+    <value>sombra</value>
+  </data>
+  <data name="full sun" xml:space="preserve">
+    <value>sol directo</value>
+  </data>
+  <data name="indirect light" xml:space="preserve">
+    <value>luz indirecta</value>
+  </data>
+  <data name="Safe around animals." xml:space="preserve">
+    <value>Segura ao pé de animais.</value>
+  </data>
+  <data name="Keep it away from curious animals." xml:space="preserve">
+    <value>Mantém-na longe de animais curiosos.</value>
+  </data>
+  <data name="{0}: {1}, water every {2} days. {3}" xml:space="preserve">
+    <value>{0}: {1}, regar de {2} em {2} dias. {3}</value>
+  </data>
+  <data name="Full details" xml:space="preserve">
+    <value>Ficha completa</value>
+  </data>
+  <data name="Email {0}, phone {1}. {2}." xml:space="preserve">
+    <value>Email {0}, telefone {1}. {2}.</value>
+  </data>
+  <data name="That one I do not know, and I would rather say so than invent it. These I do know." xml:space="preserve">
+    <value>Essa não sei, e prefiro dizê-lo a inventar. Estas sei.</value>
+  </data>
+  <data name="When do I water?" xml:space="preserve">
+    <value>Quando é que rego?</value>
+  </data>
+  <data name="Shipping and returns" xml:space="preserve">
+    <value>Envios e devoluções</value>
+  </data>
+  <data name="A plant for a dark corner" xml:space="preserve">
+    <value>Uma planta para um canto escuro</value>
+  </data>
+  <data name="Safe for my cat" xml:space="preserve">
+    <value>Segura para o meu gato</value>
+  </data>
+  <data name="Open the shop assistant" xml:space="preserve">
+    <value>Abrir o assistente da loja</value>
+  </data>
+  <data name="Ask" xml:space="preserve">
+    <value>Perguntar</value>
+  </data>
+  <data name="Shop assistant" xml:space="preserve">
+    <value>Assistente da loja</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="Write your question" xml:space="preserve">
+    <value>Escreve a tua pergunta</value>
+  </data>
+  <data name="I could not reach the shop just now. Try again in a moment." xml:space="preserve">
+    <value>Não consegui chegar à loja agora. Tenta daqui a pouco.</value>
+  </data>
+  <data name="Talk to a person" xml:space="preserve">
+    <value>Falar com uma pessoa</value>
+  </data>
+  <data name="More than one plant answers to that name. Which of them?" xml:space="preserve">
+    <value>Mais do que uma planta responde a esse nome. Qual delas?</value>
+  </data>
 </root>

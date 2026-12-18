@@ -72,6 +72,10 @@ builder.Services.AddScoped<PlantPhotoFinder>();
 builder.Services.AddScoped<PhotoLibrary>();
 builder.Services.AddScoped<Descontos>();
 
+// O assistente da loja. Nao ha modelo de linguagem nenhum por tras: le a
+// base de dados e responde com o que la esta, ou diz que nao sabe.
+builder.Services.AddScoped<MyBiome.Infrastructure.Conversa.Assistente>();
+
 builder.Services.AddLocalization(opcoes => opcoes.ResourcesPath = "Resources");
 
 // Quem pode escrever no blog: toda a gente que tenha um papel na casa e nao
